@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarVault Admin — Research Repository &amp; Application Management</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeSlideIn 0.22s ease-out both; }
+    @media print {
+      #sidebar, #topbar, #toastContainer, .no-print { display: none !important; }
+      #mainContent { margin-left: 0 !important; padding: 0 !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#818cf8 1px, transparent 1px); background-size: 28px 28px;"></div>
+    <div class="w-full max-w-5xl grid lg:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl bg-white relative z-10 border border-white/10">
+      <!-- Left branding panel -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-8 lg:p-10 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20">
+              <i data-lucide="library" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">ScholarVault</h1>
+              <p class="text-xs text-indigo-200 font-medium">Research Repository Admin</p>
+            </div>
+          </div>
+          <h2 class="text-2xl lg:text-3xl font-bold leading-tight mb-4">Unified control for research records, reviews &amp; users.</h2>
+          <p class="text-sm text-indigo-100/90 leading-relaxed mb-8">
+            Manage institutions, faculty, students, researchers, submissions, peer reviewers, and repository analytics from a single responsive workspace.
+          </p>
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center gap-3 text-indigo-100">
+              <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+              <span>Role-based authentication &amp; session management</span>
+            </div>
+            <div class="flex items-center gap-3 text-indigo-100">
+              <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="database" class="w-4 h-4"></i></span>
+              <span>Full CRUD across 14 repository modules</span>
+            </div>
+            <div class="flex items-center gap-3 text-indigo-100">
+              <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+              <span>Live approval workflows, notifications &amp; CSV exports</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/15 text-xs text-indigo-200 flex items-center justify-between">
+          <span>Task 2 — Admin Dashboard UI/UX</span>
+          <span class="font-semibold text-white">v2.4 Live</span>
+        </div>
+      </div>
+
+      <!-- Right forms panel -->
+      <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-white">
+        <!-- Auth tabs -->
+        <div class="flex items-center gap-2 p-1 bg-slate-100 rounded-xl w-fit mb-6">
+          <button type="button" data-auth-tab="login" class="auth-tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition bg-white text-indigo-600 shadow-sm">Sign In</button>
+          <button type="button" data-auth-tab="register" class="auth-tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">Create Account</button>
+          <button type="button" data-auth-tab="forgot" class="auth-tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition text-slate-600 hover:text-slate-900">Reset Password</button>
+        </div>
+
+        <!-- Alert box -->
+        <div id="authAlert" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium border"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Welcome back</h3>
+            <p class="text-sm text-slate-500 mt-1">Sign in to access the repository administration dashboard.</p>
+          </div>
+          <div>
+            <label for="loginEmail" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address</label>
+            <input id="loginEmail" type="email" required placeholder="admin@scholarvault.org" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+            <div class="relative">
+              <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full px-4 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <button type="button" data-toggle-pw="loginPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="Show/hide password">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+              <input id="rememberMe" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+              <span>Keep me signed in</span>
+            </label>
+            <button type="button" data-switch-auth="forgot" class="text-indigo-600 font-semibold hover:text-indigo-700">Forgot password?</button>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In to Dashboard</span>
+          </button>
+
+          <!-- Demo credentials box -->
+          <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">Demo Accounts (One-Click Fill)</p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              <button type="button" id="fillAdminBtn" class="text-left p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-indigo-700">Super Admin</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5 truncate">admin@scholarvault.org</p>
+                <p class="text-[11px] font-mono text-slate-500">Admin@2026</p>
+              </button>
+              <button type="button" id="fillManagerBtn" class="text-left p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-700">Repo Manager</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5 truncate">manager@scholarvault.org</p>
+                <p class="text-[11px] font-mono text-slate-500">Manager@2026</p>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Create admin account</h3>
+            <p class="text-sm text-slate-500 mt-1">Register a new user account to manage repository units.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="regName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+              <input id="regName" type="text" required placeholder="Dr. Maya Krishnan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="regRole" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Role</label>
+              <select id="regRole" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Admin">Admin</option>
+                <option value="Faculty">Faculty</option>
+                <option value="Researcher">Researcher</option>
+                <option value="Reviewer">Reviewer</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="regEmail" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address</label>
+            <input id="regEmail" type="email" required placeholder="name@university.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="regPassword" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+              <input id="regPassword" type="password" required minlength="6" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="regConfirm" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Confirm Password</label>
+              <input id="regConfirm" type="password" required minlength="6" placeholder="Re-enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Create Account &amp; Sign In</span>
+          </button>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="forgotForm" class="space-y-4 hidden">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Reset password</h3>
+            <p class="text-sm text-slate-500 mt-1">Enter your registered email and set a new password directly.</p>
+          </div>
+          <div>
+            <label for="forgotEmail" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Registered Email</label>
+            <input id="forgotEmail" type="email" required placeholder="admin@scholarvault.org" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label for="forgotNewPw" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">New Password</label>
+            <input id="forgotNewPw" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+            <span>Update Password</span>
+          </button>
+          <button type="button" data-switch-auth="login" class="w-full py-2 text-sm font-semibold text-slate-600 hover:text-slate-900">Back to Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN DASHBOARD APP ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <button type="button" data-nav="overview" class="flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-900/50">
+            <i data-lucide="library" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-white leading-none">ScholarVault</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Admin Console</p>
+          </div>
+        </button>
+        <button type="button" id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-5"></nav>
+
+      <!-- Sidebar footer profile -->
+      <div class="p-3 border-t border-slate-800 shrink-0">
+        <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-800/60">
+          <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-indigo-500 text-white font-bold text-xs flex items-center justify-center shrink-0">AR</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebarUserName" class="text-xs font-semibold text-white truncate">Admin User</p>
+            <p id="sidebarUserRole" class="text-[11px] text-slate-400 truncate">Super Admin</p>
+          </div>
+          <button type="button" id="sidebarLogoutBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition" title="Sign Out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div id="mainContent" class="flex-1 lg:ml-64 flex flex-col min-w-0">
+      <!-- Topbar -->
+      <header id="topbar" class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="openSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Open sidebar">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Dashboard Overview</h1>
+            <p id="pageSubtitle" class="hidden sm:block text-xs text-slate-500 truncate">System health, repository metrics &amp; live queues</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Quick global search -->
+          <div class="hidden md:flex items-center relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3"></i>
+            <input id="globalSearchInput" type="search" placeholder="Search records, users..." class="pl-9 pr-3 py-1.5 w-52 lg:w-64 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-indigo-400 focus:outline-none text-sm transition">
+          </div>
+
+          <!-- Quick Add button -->
+          <div class="relative">
+            <button type="button" id="quickAddBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Quick Add</span>
+            </button>
+            <div id="quickAddMenu" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+              <button type="button" data-quick-add="users" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5"><i data-lucide="user-plus" class="w-4 h-4"></i>New User</button>
+              <button type="button" data-quick-add="students" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5"><i data-lucide="graduation-cap" class="w-4 h-4"></i>New Student</button>
+              <button type="button" data-quick-add="faculty" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5"><i data-lucide="book-open-check" class="w-4 h-4"></i>New Faculty</button>
+              <button type="button" data-quick-add="projects" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5"><i data-lucide="folder-plus" class="w-4 h-4"></i>New Research Project</button>
+              <button type="button" data-quick-add="papers" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5"><i data-lucide="file-plus-2" class="w-4 h-4"></i>New Research Paper</button>
+              <button type="button" data-quick-add="institutions" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5"><i data-lucide="building-2" class="w-4 h-4"></i>New Institution</button>
+            </div>
+          </div>
+
+          <!-- Notifications bell -->
+          <button type="button" data-nav="notifications" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="Notifications">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="topbarNotifBadge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- User menu -->
+          <div class="relative">
+            <button type="button" id="userMenuBtn" class="flex items-center gap-2 p-1 pr-2 rounded-xl hover:bg-slate-100 transition">
+              <div id="topbarAvatar" class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">AR</div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 hidden sm:block"></i>
+            </button>
+            <div id="userMenuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+              <div class="px-4 py-2.5 border-b border-slate-100">
+                <p id="dropdownUserName" class="text-sm font-semibold text-slate-900 truncate">Admin</p>
+                <p id="dropdownUserEmail" class="text-xs text-slate-500 truncate">admin@scholarvault.org</p>
+              </div>
+              <button type="button" data-nav="profile" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="user-circle" class="w-4 h-4"></i>Admin Profile</button>
+              <button type="button" data-nav="settings" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i>System Settings</button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button type="button" id="topbarLogoutBtn" class="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 font-medium"><i data-lucide="log-out" class="w-4 h-4"></i>Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <main id="pageContainer" class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- ==================== GLOBAL MODALS ==================== -->
+  <!-- Generic Record Modal (Create / Edit / View) -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h3 id="recordModalTitle" class="text-lg font-bold text-slate-900">Record</h3>
+        <button type="button" data-close-modal="recordModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="recordModalBody" class="p-6 overflow-y-auto scrollbar-thin flex-1"></div>
+      <div id="recordModalFooter" class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 animate-fade-in">
+      <div class="p-6">
+        <div class="flex items-start gap-4">
+          <div id="confirmIconWrap" class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <script>
+    /* =====================================================================
+       STATE, SEED DATA & STORAGE HELPERS
+       ===================================================================== */
+    const STORAGE_KEY = 'scholarvault_admin_state_v1';
+    const SESSION_KEY = 'scholarvault_admin_session_v1';
+
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) { /* ignore quota/sandbox errors */ }
+    }
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      return String(name || 'U')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || 'U';
+    }
+
+    function uid(prefix) {
+      return prefix + '-' + Math.random().toString(36).slice(2, 6).toUpperCase() + Math.floor(10 + Math.random() * 89);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function createSeedState() {
+      return {
+        users: [
+          { id: 'USR-101', name: 'Dr. Ananya Rao', email: 'admin@scholarvault.org', password: 'Admin@2026', role: 'Admin', institution: 'Madras Institute of Technology', department: 'Research Administration', status: 'Active', lastLogin: '2026-12-21', createdAt: '2024-01-12', title: 'Chief Repository Administrator', orcid: '0000-0002-1825-0097', bio: 'Oversees institutional open-access compliance, peer review governance, and metadata standards.', avatarColor: '#4f46e5' },
+          { id: 'USR-102', name: 'Vikram Deshmukh', email: 'manager@scholarvault.org', password: 'Manager@2026', role: 'Admin', institution: 'IIT Madras Research Park', department: 'Digital Archive Unit', status: 'Active', lastLogin: '2026-12-20', createdAt: '2024-03-04', title: 'Repository Manager', orcid: '0000-0003-2941-1180', bio: 'Manages Zenodo/DSpace metadata harvesting, curation queues, and ORCID synchronization.', avatarColor: '#059669' },
+          { id: 'USR-103', name: 'Dr. Priya Nair', email: 'priya.nair@annatech.edu', password: 'User@2026', role: 'Faculty', institution: 'Anna University', department: 'Computer Science', status: 'Active', lastLogin: '2026-12-19', createdAt: '2024-05-18', title: 'Associate Professor', orcid: '0000-0001-6624-8821', bio: 'Machine learning and sustainable energy informatics faculty lead.', avatarColor: '#0284c7' },
+          { id: 'USR-104', name: 'Karthik Subramanian', email: 'karthik.s@mit.edu.in', password: 'User@2026', role: 'Student', institution: 'Madras Institute of Technology', department: 'Data Science', status: 'Active', lastLogin: '2026-12-18', createdAt: '2025-01-09', title: 'PhD Candidate', orcid: '0000-0002-7741-9032', bio: 'Doctoral researcher studying graph neural networks.', avatarColor: '#7c3aed' },
+          { id: 'USR-105', name: 'Dr. Elena Rostova', email: 'elena.r@openlab.eu', password: 'User@2026', role: 'Reviewer', institution: 'European Open Science Lab', department: 'Editorial Board', status: 'Active', lastLogin: '2026-12-17', createdAt: '2024-08-22', title: 'Senior Peer Reviewer', orcid: '0000-0003-4420-6612', bio: 'Reviewer specializing in open-data ethics and reproducible AI.', avatarColor: '#d97706' },
+          { id: 'USR-106', name: 'Arjun Menon', email: 'arjun.m@iisc.ac.in', password: 'User@2026', role: 'Researcher', institution: 'IISc Bengaluru', department: 'Climate Modeling', status: 'Suspended', lastLogin: '2026-11-02', createdAt: '2024-09-14', title: 'Principal Scientist', orcid: '0000-0002-5109-3347', bio: 'Climate simulation scientist.', avatarColor: '#e11d48' },
+          { id: 'USR-107', name: 'Meera Sundaram', email: 'meera.s@srm.edu.in', password: 'User@2026', role: 'Student', institution: 'SRM Institute of Science', department: 'Biotechnology', status: 'Pending', lastLogin: '—', createdAt: '2026-12-19', title: 'M.Sc. Researcher', orcid: '0000-0001-9983-4210', bio: 'Genomics thesis candidate.', avatarColor: '#0d9488' }
+        ],
+        students: [
+          { id: 'STU-201', name: 'Karthik Subramanian', email: 'karthik.s@mit.edu.in', institution: 'Madras Institute of Technology', department: 'Data Science', program: 'PhD', year: '3rd Year', advisor: 'Dr. Priya Nair', papers: 4, status: 'Active' },
+          { id: 'STU-202', name: 'Meera Sundaram', email: 'meera.s@srm.edu.in', institution: 'SRM Institute of Science', department: 'Biotechnology', program: 'M.Sc', year: '2nd Year', advisor: 'Dr. Rajeshwari Iyer', papers: 1, status: 'Pending' },
+          { id: 'STU-203', name: 'Rohan Kulkarni', email: 'rohan.k@annatech.edu', institution: 'Anna University', department: 'Renewable Energy', program: 'M.Tech', year: '2nd Year', advisor: 'Dr. Suresh Babu', papers: 2, status: 'Active' },
+          { id: 'STU-204', name: 'Divya Krishnan', email: 'divya.k@iitm.ac.in', institution: 'IIT Madras Research Park', department: 'Robotics', program: 'PhD', year: '4th Year', advisor: 'Dr. Vivek Sharma', papers: 6, status: 'Active' },
+          { id: 'STU-205', name: 'Nikhil Verma', email: 'nikhil.v@iisc.ac.in', institution: 'IISc Bengaluru', department: 'Physics', program: 'B.S', year: '4th Year', advisor: 'Dr. Kavita Rao', papers: 1, status: 'Graduated' },
+          { id: 'STU-206', name: 'Aishwarya Pillai', email: 'aish.p@mit.edu.in', institution: 'Madras Institute of Technology', department: 'AI & Ethics', program: 'M.Tech', year: '1st Year', advisor: 'Dr. Priya Nair', papers: 0, status: 'Active' }
+        ],
+        faculty: [
+          { id: 'FAC-301', name: 'Dr. Priya Nair', email: 'priya.nair@annatech.edu', institution: 'Anna University', department: 'Computer Science', designation: 'Associate Professor', projects: 5, publications: 34, status: 'Active' },
+          { id: 'FAC-302', name: 'Dr. Suresh Babu', email: 'suresh.b@annatech.edu', institution: 'Anna University', department: 'Renewable Energy', designation: 'Professor & HoD', projects: 7, publications: 58, status: 'Active' },
+          { id: 'FAC-303', name: 'Dr. Rajeshwari Iyer', email: 'r.iyer@srm.edu.in', institution: 'SRM Institute of Science', department: 'Biotechnology', designation: 'Professor', projects: 4, publications: 41, status: 'Active' },
+          { id: 'FAC-304', name: 'Dr. Vivek Sharma', email: 'v.sharma@iitm.ac.in', institution: 'IIT Madras Research Park', department: 'Robotics', designation: 'Senior Professor', projects: 6, publications: 67, status: 'Active' },
+          { id: 'FAC-305', name: 'Dr. Kavita Rao', email: 'kavita.r@iisc.ac.in', institution: 'IISc Bengaluru', department: 'Quantum Physics', designation: 'Assistant Professor', projects: 2, publications: 19, status: 'On Leave' }
+        ],
+        researchers: [
+          { id: 'RES-401', name: 'Dr. Sanjay Patel', email: 'sanjay.p@iitm.ac.in', orcid: '0000-0002-3411-9870', institution: 'IIT Madras Research Park', specialization: 'Edge AI & IoT', hIndex: 28, citations: 2430, status: 'Active' },
+          { id: 'RES-402', name: 'Dr. Elena Rostova', email: 'elena.r@openlab.eu', orcid: '0000-0003-4420-6612', institution: 'European Open Science Lab', specialization: 'Open Metadata & Ethics', hIndex: 22, citations: 1890, status: 'Active' },
+          { id: 'RES-403', name: 'Arjun Menon', email: 'arjun.m@iisc.ac.in', orcid: '0000-0002-5109-3347', institution: 'IISc Bengaluru', specialization: 'Climate Modeling', hIndex: 17, citations: 1120, status: 'Inactive' },
+          { id: 'RES-404', name: 'Dr. Farah Al-Mansoor', email: 'farah@openlab.eu', orcid: '0000-0001-8842-2209', institution: 'European Open Science Lab', specialization: 'CRIS & Repository APIs', hIndex: 19, citations: 1475, status: 'Active' },
+          { id: 'RES-405', name: 'Dr. Mohan Raj', email: 'mohan.r@mit.edu.in', orcid: '0000-0002-9034-5521', institution: 'Madras Institute of Technology', specialization: 'Autonomous Mobility', hIndex: 24, citations: 2040, status: 'Active' }
+        ],
+        institutions: [
+          { id: 'INS-501', name: 'Madras Institute of Technology', code: 'MIT-CH', location: 'Chennai, India', type: 'University', users: 342, projects: 28, quotaGB: 500, usedGB: 312, status: 'Verified' },
+          { id: 'INS-502', name: 'IIT Madras Research Park', code: 'IITM-RP', location: 'Chennai, India', type: 'Research Center', users: 518, projects: 44, quotaGB: 1000, usedGB: 684, status: 'Verified' },
+          { id: 'INS-503', name: 'Anna University', code: 'AU-TN', location: 'Chennai, India', type: 'University', users: 410, projects: 31, quotaGB: 750, usedGB: 420, status: 'Verified' },
+          { id: 'INS-504', name: 'IISc Bengaluru', code: 'IISC-KA', location: 'Bengaluru, India', type: 'Research Center', users: 295, projects: 22, quotaGB: 800, usedGB: 530, status: 'Verified' },
+          { id: 'INS-505', name: 'European Open Science Lab', code: 'EOSL-EU', location: 'Brussels, Belgium', type: 'Consortium', users: 184, projects: 19, quotaGB: 1200, usedGB: 615, status: 'Verified' },
+          { id: 'INS-506', name: 'SRM Institute of Science', code: 'SRM-TN', location: 'Kattankulathur, India', type: 'University', users: 156, projects: 11, quotaGB: 400, usedGB: 95, status: 'Pending' }
+        ],
+        projects: [
+          { id: 'PRJ-601', title: 'Urban Microgrid Forecasting with GNNs', lead: 'Dr. Priya Nair', institution: 'Anna University', domain: 'Clean Energy', budget: 4850000, startDate: '2025-04-01', endDate: '2027-03-31', progress: 72, status: 'Active' },
+          { id: 'PRJ-602', title: 'OpenFAIR Institutional Metadata Gateway', lead: 'Dr. Farah Al-Mansoor', institution: 'European Open Science Lab', domain: 'Digital Libraries', budget: 6200000, startDate: '2025-01-15', endDate: '2026-12-31', progress: 94, status: 'Under Review' },
+          { id: 'PRJ-603', title: 'Low-Cost Biosensors for Rural Diagnostics', lead: 'Dr. Rajeshwari Iyer', institution: 'SRM Institute of Science', domain: 'Biotechnology', budget: 3100000, startDate: '2025-08-01', endDate: '2028-07-31', progress: 41, status: 'Active' },
+          { id: 'PRJ-604', title: 'Autonomous Last-Mile Campus Robotics', lead: 'Dr. Vivek Sharma', institution: 'IIT Madras Research Park', domain: 'Robotics', budget: 7500000, startDate: '2024-06-01', endDate: '2026-11-30', progress: 100, status: 'Completed' },
+          { id: 'PRJ-605', title: 'Monsoon Extremes Ensemble Simulation', lead: 'Arjun Menon', institution: 'IISc Bengaluru', domain: 'Climate Science', budget: 5400000, startDate: '2025-09-10', endDate: '2027-09-09', progress: 28, status: 'On Hold' },
+          { id: 'PRJ-606', title: 'Federated Privacy-Preserving Medical Archive', lead: 'Dr. Sanjay Patel', institution: 'IIT Madras Research Park', domain: 'Healthcare AI', budget: 6800000, startDate: '2026-02-01', endDate: '2028-01-31', progress: 55, status: 'Active' }
+        ],
+        papers: [
+          { id: 'PAP-701', title: 'Graph Attention Networks for Solar Microgrid Balancing', authors: 'Priya Nair, Karthik Subramanian', journal: 'IEEE Trans. Smart Grid', doi: '10.1109/TSG.2026.10482', year: 2026, access: 'Open', downloads: 1284, citations: 19, status: 'Approved', institution: 'Anna University' },
+          { id: 'PAP-702', title: 'Cross-Repository Identity Sync via ORCID v3 APIs', authors: 'Farah Al-Mansoor, Vikram Deshmukh', journal: 'Open Science Quarterly', doi: '10.5281/zenodo.9921401', year: 2026, access: 'Open', downloads: 842, citations: 11, status: 'Approved', institution: 'European Open Science Lab' },
+          { id: 'PAP-703', title: 'Rapid Paper-Strip Biosensors for Dengue Antigen Detection', authors: 'Rajeshwari Iyer, Meera Sundaram', journal: 'Biosensors & Bioelectronics', doi: '10.1016/j.bios.2026.11592', year: 2026, access: 'Embargoed', downloads: 215, citations: 3, status: 'Pending', institution: 'SRM Institute of Science' },
+          { id: 'PAP-704', title: 'Edge-SLAM Navigation in Crowded Academic Campuses', authors: 'Vivek Sharma, Divya Krishnan', journal: 'Journal of Field Robotics', doi: '10.1002/rob.2026.8842', year: 2026, access: 'Open', downloads: 1640, citations: 27, status: 'Approved', institution: 'IIT Madras Research Park' },
+          { id: 'PAP-705', title: 'Bias Auditing Benchmarks for Institutional Repository Search', authors: 'Elena Rostova, Aishwarya Pillai', journal: 'ACM J. Responsible Computing', doi: '10.1145/3612.2026.441', year: 2026, access: 'Restricted', downloads: 98, citations: 1, status: 'Revision', institution: 'European Open Science Lab' },
+          { id: 'PAP-706', title: 'High-Resolution Bay of Bengal Cyclone Track Ensembles', authors: 'Arjun Menon, Nikhil Verma', journal: 'Atmospheric Research Letters', doi: '10.1002/arl.2026.774', year: 2026, access: 'Open', downloads: 410, citations: 6, status: 'Rejected', institution: 'IISc Bengaluru' }
+        ],
+        submissions: [
+          { id: 'SUB-801', recordId: 'PAP-703', title: 'Rapid Paper-Strip Biosensors for Dengue Antigen Detection', type: 'Paper', submitter: 'Meera Sundaram', institution: 'SRM Institute of Science', submittedAt: '2026-12-18', reviewer: 'Dr. Elena Rostova', status: 'Pending', notes: 'Awaiting ethics clearance verification.' },
+          { id: 'SUB-802', recordId: 'PAP-705', title: 'Bias Auditing Benchmarks for Institutional Repository Search', type: 'Paper', submitter: 'Aishwarya Pillai', institution: 'Madras Institute of Technology', submittedAt: '2026-12-14', reviewer: 'Dr. Sanjay Patel', status: 'Revision', notes: 'Please expand Section 4 ablation table with baseline metrics.' },
+          { id: 'SUB-803', recordId: 'PRJ-602', title: 'OpenFAIR Institutional Metadata Gateway', type: 'Project', submitter: 'Dr. Farah Al-Mansoor', institution: 'European Open Science Lab', submittedAt: '2026-12-12', reviewer: 'Dr. Mohan Raj', status: 'Pending', notes: 'Final milestone dossier uploaded for sign-off.' },
+          { id: 'SUB-804', recordId: 'PAP-701', title: 'Graph Attention Networks for Solar Microgrid Balancing', type: 'Paper', submitter: 'Karthik Subramanian', institution: 'Anna University', submittedAt: '2026-12-03', reviewer: 'Dr. Elena Rostova', status: 'Approved', notes: 'Accepted with open-access CC-BY 4.0 license.' },
+          { id: 'SUB-805', recordId: 'PAP-706', title: 'High-Resolution Bay of Bengal Cyclone Track Ensembles', type: 'Paper', submitter: 'Arjun Menon', institution: 'IISc Bengaluru', submittedAt: '2026-11-26', reviewer: 'Dr. Kavita Rao', status: 'Rejected', notes: 'Dataset provenance incomplete; resubmit with checksum manifest.' },
+          { id: 'SUB-806', recordId: 'PRJ-606', title: 'Federated Privacy-Preserving Medical Archive', type: 'Project', submitter: 'Dr. Sanjay Patel', institution: 'IIT Madras Research Park', submittedAt: '2026-12-20', reviewer: 'Unassigned', status: 'Pending', notes: 'New grant proposal ready for reviewer assignment.' }
+        ],
+        reviewers: [
+          { id: 'REV-901', name: 'Dr. Elena Rostova', email: 'elena.r@openlab.eu', institution: 'European Open Science Lab', expertise: 'Open Science, AI Ethics', assigned: 8, completed: 24, avgDays: 4.2, status: 'Active' },
+          { id: 'REV-902', name: 'Dr. Sanjay Patel', email: 'sanjay.p@iitm.ac.in', institution: 'IIT Madras Research Park', expertise: 'Edge AI, Healthcare ML', assigned: 5, completed: 19, avgDays: 5.5, status: 'Active' },
+          { id: 'REV-903', name: 'Dr. Mohan Raj', email: 'mohan.r@mit.edu.in', institution: 'Madras Institute of Technology', expertise: 'Robotics, Control Systems', assigned: 4, completed: 15, avgDays: 6.1, status: 'Active' },
+          { id: 'REV-904', name: 'Dr. Kavita Rao', email: 'kavita.r@iisc.ac.in', institution: 'IISc Bengaluru', expertise: 'Climate & Physics', assigned: 2, completed: 11, avgDays: 7.4, status: 'Busy' },
+          { id: 'REV-905', name: 'Dr. Rajeshwari Iyer', email: 'r.iyer@srm.edu.in', institution: 'SRM Institute of Science', expertise: 'Biotech, Diagnostics', assigned: 3, completed: 14, avgDays: 4.8, status: 'Active' }
+        ],
+        notifications: [
+          { id: 'NTF-01', title: 'New submission awaiting review', message: 'SUB-806 (Federated Privacy-Preserving Medical Archive) needs a reviewer assigned.', category: 'Submissions', time: '12 mins ago', read: false },
+          { id: 'NTF-02', title: 'Pending student verification', message: 'Meera Sundaram registered from SRM Institute of Science and awaits approval.', category: 'Users', time: '1 hour ago', read: false },
+          { id: 'NTF-03', title: 'Revision submitted by author', message: 'Updated dataset table attached for SUB-802.', category: 'Submissions', time: '4 hours ago', read: false },
+          { id: 'NTF-04', title: 'Backup snapshot verified', message: 'Automated repository metadata snapshot completed (14,280 triples).', category: 'System', time: 'Yesterday', read: true },
+          { id: 'NTF-05', title: 'ORCID sync healthy', message: 'All 5 active researcher ORCID identifiers validated successfully.', category: 'System', time: '2 days ago', read: true }
+        ],
+        activityLog: [
+          { id: 'ACT-1', actor: 'Dr. Ananya Rao', action: 'Approved submission SUB-804', time: '2026-12-21 18:10' },
+          { id: 'ACT-2', actor: 'Vikram Deshmukh', action: 'Updated quota for IIT Madras Research Park', time: '2026-12-21 15:42' },
+          { id: 'ACT-3', actor: 'Dr. Elena Rostova', action: 'Submitted review notes for SUB-801', time: '2026-12-20 11:25' }
+        ],
+        settings: {
+          siteName: 'ScholarVault Research Repository',
+          contactEmail: 'admin@scholarvault.org',
+          defaultLicense: 'CC-BY 4.0',
+          maxUploadMB: 250,
+          requireOrcid: true,
+          autoAssignReviewers: false,
+          allowSelfRegistration: true,
+          twoFactorRequired: true,
+          emailAlerts: true,
+          maintenanceMode: false,
+          metadataSchema: 'Dublin Core + DataCite 4.5',
+          sessionTimeoutMins: 60
+        },
+        sessions: [
+          { id: 'SES-1', device: 'Chrome on macOS', location: 'Chennai, India', current: true, lastActive: 'Just now' },
+          { id: 'SES-2', device: 'Safari on iPadOS', location: 'Chennai, India', current: false, lastActive: '2 hours ago' },
+          { id: 'SES-3', device: 'Firefox on Ubuntu', location: 'Bengaluru, India', current: false, lastActive: '3 days ago' }
+        ]
+      };
+    }
+
+    function loadState() {
+      const raw = safeGet(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && parsed.settings) return parsed;
+        } catch (e) { /* fall back to seed */ }
+      }
+      return createSeedState();
+    }
+
+    function saveState() {
+      safeSet(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+    let currentUser = null;
+    let activePage = 'overview';
+    let globalSearch = '';
+    let activeCharts = [];
+
+    // Per-page table filter state
+    const uiFilters = {
+      users: { q: '', role: 'All', status: 'All' },
+      students: { q: '', program: 'All', status: 'All' },
+      faculty: { q: '', designation: 'All', status: 'All' },
+      researchers: { q: '', status: 'All' },
+      institutions: { q: '', type: 'All', status: 'All' },
+      projects: { q: '', status: 'All' },
+      papers: { q: '', access: 'All', status: 'All' },
+      submissions: { q: '', tab: 'All' },
+      reviewers: { q: '', status: 'All' },
+      notifications: { tab: 'All' },
+      reports: { period: '6m', institution: 'All' },
+      settings: { tab: 'general' }
+    };
+
+    /* =====================================================================
+       NAVIGATION CONFIG (ALL 14 REQUIRED SECTIONS FROM TASK 2)
+       ===================================================================== */
+    const NAV_GROUPS = [
+      {
+        label: 'Core',
+        items: [
+          { id: 'overview', label: 'Dashboard Overview', icon: 'layout-dashboard', sub: 'System health, repository metrics & live queues' }
+        ]
+      },
+      {
+        label: 'People & Entities',
+        items: [
+          { id: 'users', label: 'User Management', icon: 'users', sub: 'Accounts, roles, credentials & access status' },
+          { id: 'students', label: 'Student Management', icon: 'graduation-cap', sub: 'Enrolled scholars, advisors & paper counts' },
+          { id: 'faculty', label: 'Faculty Management', icon: 'book-open-check', sub: 'Academic staff, departments & leadership' },
+          { id: 'researchers', label: 'Researcher Management', icon: 'microscope', sub: 'ORCID profiles, specialization & citation impact' },
+          { id: 'institutions', label: 'Institution Management', icon: 'building-2', sub: 'Partner organizations, quotas & verification' }
+        ]
+      },
+      {
+        label: 'Research Operations',
+        items: [
+          { id: 'projects', label: 'Research Project Management', icon: 'folder-kanban', sub: 'Active grants, funding budgets & milestones' },
+          { id: 'papers', label: 'Research Paper Management', icon: 'file-text', sub: 'Published works, DOIs, access policies & metrics' },
+          { id: 'submissions', label: 'Submission & Approval', icon: 'clipboard-check', sub: 'Peer-review queue, approvals & revision requests', badgeKey: 'pendingSubs' },
+          { id: 'reviewers', label: 'Reviewer Management', icon: 'user-check', sub: 'Editorial reviewers, workload & turnaround' }
+        ]
+      },
+      {
+        label: 'Insights & Admin',
+        items: [
+          { id: 'reports', label: 'Reports & Analytics', icon: 'bar-chart-3', sub: 'Repository trends, exports & comparative charts' },
+          { id: 'notifications', label: 'Notifications', icon: 'bell', sub: 'System alerts, submission events & broadcasts', badgeKey: 'unreadNotifs' },
+          { id: 'settings', label: 'System Settings', icon: 'settings', sub: 'Repository policy, metadata, security & backups' },
+          { id: 'profile', label: 'Admin Profile', icon: 'user-circle', sub: 'Account details, password & active sessions' }
+        ]
+      }
+    ];
+
+    function findNavItem(id) {
+      for (const g of NAV_GROUPS) {
+        const found = g.items.find(i => i.id === id);
+        if (found) return found;
+      }
+      return NAV_GROUPS[0].items[0];
+    }
+
+    /* =====================================================================
+       TOAST, MODALS & UTILITIES
+       ===================================================================== */
+    function showToast(message, type = 'success') {
+      const wrap = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-slate-900 text-white border-emerald-500/40',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-indigo-600 text-white border-indigo-400',
+        warning: 'bg-amber-500 text-slate-950 border-amber-300'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'info',
+        warning: 'alert-triangle'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium animate-fade-in ${styles[type] || styles.success}`;
+      el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+      wrap.appendChild(el);
+      refreshIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    let confirmCallback = null;
+    function openConfirm({ title, message, confirmText = 'Delete', tone = 'danger', onConfirm }) {
+      confirmCallback = onConfirm;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const okBtn = document.getElementById('confirmOkBtn');
+      const iconWrap = document.getElementById('confirmIconWrap');
+      okBtn.textContent = confirmText;
+      if (tone === 'danger') {
+        okBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white transition';
+        iconWrap.className = 'w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+      } else {
+        okBtn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white transition';
+        iconWrap.className = 'w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0';
+      }
+      document.getElementById('confirmModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function openRecordModal(title, bodyHtml, footerHtml = '') {
+      document.getElementById('recordModalTitle').textContent = title;
+      document.getElementById('recordModalBody').innerHTML = bodyHtml;
+      document.getElementById('recordModalFooter').innerHTML = footerHtml;
+      document.getElementById('recordModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function logActivity(action) {
+      const actor = currentUser ? currentUser.name : 'System';
+      const now = new Date();
+      const stamp = `${now.toISOString().slice(0, 10)} ${now.toTimeString().slice(0, 5)}`;
+      state.activityLog.unshift({ id: uid('ACT'), actor, action, time: stamp });
+      if (state.activityLog.length > 30) state.activityLog.length = 30;
+    }
+
+    function pushNotification(title, message, category = 'System') {
+      state.notifications.unshift({
+        id: uid('NTF'),
+        title,
+        message,
+        category,
+        time: 'Just now',
+        read: false
+      });
+    }
+
+    function statusBadge(status) {
+      const s = String(status || '').toLowerCase();
+      let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+      if (['active', 'approved', 'verified', 'completed', 'open'].includes(s)) cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      else if (['pending', 'under review', 'revision', 'on leave', 'embargoed', 'busy'].includes(s)) cls = 'bg-amber-50 text-amber-700 border-amber-200';
+      else if (['suspended', 'rejected', 'inactive', 'on hold', 'restricted'].includes(s)) cls = 'bg-rose-50 text-rose-700 border-rose-200';
+      else if (['graduated', 'admin'].includes(s)) cls = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    function formatINR(n) {
+      const num = Number(n || 0);
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function exportToCSV(filename, rows) {
+      if (!rows || !rows.length) {
+        showToast('No records available to export.', 'warning');
+        return;
+      }
+      const headers = Object.keys(rows[0]).filter(k => k !== 'password');
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} records to ${filename}`);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function destroyCharts() {
+      activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+      activeCharts = [];
+    }
+
+    /* =====================================================================
+       AUTHENTICATION LOGIC
+       ===================================================================== */
+    function switchAuthTab(tab) {
+      document.getElementById('authAlert').classList.add('hidden');
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        const active = btn.dataset.authTab === tab;
+        btn.className = `auth-tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition ${active ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      });
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('forgotForm').classList.toggle('hidden', tab !== 'forgot');
+      refreshIcons();
+    }
+
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('authAlert');
+      box.textContent = msg;
+      box.className = `mb-4 px-4 py-3 rounded-xl text-sm font-medium border ${
+        type === 'success'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-rose-50 text-rose-700 border-rose-200'
+      }`;
+    }
+
+    function enterApp(user, remember = true) {
+      currentUser = user;
+      user.lastLogin = todayISO();
+      saveState();
+      if (remember) safeSet(SESSION_KEY, JSON.stringify({ userId: user.id }));
+      else safeRemove(SESSION_KEY);
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      syncUserChrome();
+      renderSidebar();
+      navigateTo(activePage || 'overview');
+      showToast(`Welcome back, ${user.name}!`);
+    }
+
+    function logoutUser() {
+      openConfirm({
+        title: 'Sign out of ScholarVault?',
+        message: 'Your session will end and you will return to the login screen. All saved records stay preserved.',
+        confirmText: 'Sign Out',
+        tone: 'primary',
+        onConfirm: () => {
+          currentUser = null;
+          safeRemove(SESSION_KEY);
+          destroyCharts();
+          document.getElementById('appShell').classList.add('hidden');
+          document.getElementById('authScreen').classList.remove('hidden');
+          document.getElementById('loginPassword').value = '';
+          switchAuthTab('login');
+          showAuthAlert('You have been signed out safely.', 'success');
+        }
+      });
+    }
+
+    function syncUserChrome() {
+      if (!currentUser) return;
+      const initials = getInitials(currentUser.name);
+      const bg = currentUser.avatarColor || '#4f46e5';
+      ['sidebarAvatar', 'topbarAvatar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = initials;
+          el.style.backgroundColor = bg;
+        }
+      });
+      document.getElementById('sidebarUserName').textContent = currentUser.name;
+      document.getElementById('sidebarUserRole').textContent = currentUser.title || currentUser.role;
+      document.getElementById('dropdownUserName').textContent = currentUser.name;
+      document.getElementById('dropdownUserEmail').textContent = currentUser.email;
+    }
+
+    function updateBadges() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('topbarNotifBadge');
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? '99+' : unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      renderSidebar();
+    }
+
+    /* =====================================================================
+       SIDEBAR & NAVIGATION
+       ===================================================================== */
+    function renderSidebar() {
+      const pendingSubs = state.submissions.filter(s => s.status === 'Pending').length;
+      const unreadNotifs = state.notifications.filter(n => !n.read).length;
+      const badges = { pendingSubs, unreadNotifs };
+
+      const html = NAV_GROUPS.map(group => `
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">${escapeHtml(group.label)}</p>
+          <div class="space-y-0.5">
+            ${group.items.map(item => {
+              const isActive = activePage === item.id;
+              const badgeVal = item.badgeKey ? badges[item.badgeKey] : 0;
+              return `
+                <button type="button" data-nav="${item.id}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium transition ${
+                  isActive
+                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/40'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}"></i>
+                    <span class="truncate">${escapeHtml(item.label)}</span>
+                  </span>
+                  ${badgeVal > 0 ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'}">${badgeVal}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('sidebarNav').innerHTML = html;
+      refreshIcons();
+    }
+
+    function navigateTo(pageId) {
+      activePage = pageId;
+      const item = findNavItem(pageId);
+      document.getElementById('pageTitle').textContent = item.label;
+      document.getElementById('pageSubtitle').textContent = item.sub;
+      document.getElementById('quickAddMenu').classList.add('hidden');
+      document.getElementById('userMenuDropdown').classList.add('hidden');
+      closeMobileSidebar();
+      destroyCharts();
+      renderSidebar();
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    /* =====================================================================
+       CRUD ENTITY SCHEMAS
+       ===================================================================== */
+    const ENTITY_CONFIG = {
+      users: {
+        singular: 'User',
+        prefix: 'USR',
+        fields: [
+          { key: 'name', label: 'Full Name', type: 'text', required: true },
+          { key: 'email', label: 'Email Address', type: 'email', required: true },
+          { key: 'role', label: 'Role', type: 'select', options: ['Admin', 'Faculty', 'Student', 'Researcher', 'Reviewer'], required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'department', label: 'Department', type: 'text', required: true },
+          { key: 'status', label: 'Account Status', type: 'select', options: ['Active', 'Pending', 'Suspended'], required: true },
+          { key: 'password', label: 'Password (min 6 chars)', type: 'text', required: true, default: 'User@2026', hideOnView: true }
+        ]
+      },
+      students: {
+        singular: 'Student',
+        prefix: 'STU',
+        fields: [
+          { key: 'name', label: 'Student Name', type: 'text', required: true },
+          { key: 'email', label: 'Email Address', type: 'email', required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'department', label: 'Department', type: 'text', required: true },
+          { key: 'program', label: 'Program', type: 'select', options: ['PhD', 'M.Tech', 'M.Sc', 'B.S'], required: true },
+          { key: 'year', label: 'Year', type: 'select', options: ['1st Year', '2nd Year', '3rd Year', '4th Year'], required: true },
+          { key: 'advisor', label: 'Faculty Advisor', type: 'text', required: true },
+          { key: 'papers', label: 'Published Papers', type: 'number', default: 0 },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Pending', 'Graduated'], required: true }
+        ]
+      },
+      faculty: {
+        singular: 'Faculty Member',
+        prefix: 'FAC',
+        fields: [
+          { key: 'name', label: 'Full Name', type: 'text', required: true },
+          { key: 'email', label: 'Email Address', type: 'email', required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'department', label: 'Department', type: 'text', required: true },
+          { key: 'designation', label: 'Designation', type: 'select', options: ['Assistant Professor', 'Associate Professor', 'Professor', 'Professor & HoD', 'Senior Professor'], required: true },
+          { key: 'projects', label: 'Active Projects', type: 'number', default: 1 },
+          { key: 'publications', label: 'Publications', type: 'number', default: 0 },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'On Leave', 'Inactive'], required: true }
+        ]
+      },
+      researchers: {
+        singular: 'Researcher',
+        prefix: 'RES',
+        fields: [
+          { key: 'name', label: 'Researcher Name', type: 'text', required: true },
+          { key: 'email', label: 'Email Address', type: 'email', required: true },
+          { key: 'orcid', label: 'ORCID iD', type: 'text', placeholder: '0000-0000-0000-0000', required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'specialization', label: 'Specialization', type: 'text', required: true },
+          { key: 'hIndex', label: 'H-Index', type: 'number', default: 1 },
+          { key: 'citations', label: 'Citations', type: 'number', default: 0 },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'], required: true }
+        ]
+      },
+      institutions: {
+        singular: 'Institution',
+        prefix: 'INS',
+        fields: [
+          { key: 'name', label: 'Institution Name', type: 'text', required: true },
+          { key: 'code', label: 'Short Code', type: 'text', required: true },
+          { key: 'location', label: 'Location', type: 'text', required: true },
+          { key: 'type', label: 'Type', type: 'select', options: ['University', 'Research Center', 'Consortium', 'Industry Lab'], required: true },
+          { key: 'users', label: 'Registered Users', type: 'number', default: 10 },
+          { key: 'projects', label: 'Active Projects', type: 'number', default: 1 },
+          { key: 'quotaGB', label: 'Storage Quota (GB)', type: 'number', default: 500 },
+          { key: 'usedGB', label: 'Storage Used (GB)', type: 'number', default: 10 },
+          { key: 'status', label: 'Verification Status', type: 'select', options: ['Verified', 'Pending', 'Suspended'], required: true }
+        ]
+      },
+      projects: {
+        singular: 'Research Project',
+        prefix: 'PRJ',
+        fields: [
+          { key: 'title', label: 'Project Title', type: 'text', required: true, fullWidth: true },
+          { key: 'lead', label: 'Lead Researcher', type: 'text', required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'domain', label: 'Research Domain', type: 'text', required: true },
+          { key: 'budget', label: 'Budget (INR)', type: 'number', default: 1000000 },
+          { key: 'startDate', label: 'Start Date', type: 'date', default: todayISO() },
+          { key: 'endDate', label: 'End Date', type: 'date', default: '2027-12-31' },
+          { key: 'progress', label: 'Progress (%)', type: 'range', min: 0, max: 100, default: 25 },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Under Review', 'Completed', 'On Hold'], required: true }
+        ]
+      },
+      papers: {
+        singular: 'Research Paper',
+        prefix: 'PAP',
+        fields: [
+          { key: 'title', label: 'Paper Title', type: 'text', required: true, fullWidth: true },
+          { key: 'authors', label: 'Authors', type: 'text', required: true, fullWidth: true },
+          { key: 'journal', label: 'Journal / Venue', type: 'text', required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'doi', label: 'DOI / Handle', type: 'text', required: true },
+          { key: 'year', label: 'Publication Year', type: 'number', default: 2026 },
+          { key: 'access', label: 'Access Policy', type: 'select', options: ['Open', 'Embargoed', 'Restricted'], required: true },
+          { key: 'downloads', label: 'Downloads', type: 'number', default: 0 },
+          { key: 'citations', label: 'Citations', type: 'number', default: 0 },
+          { key: 'status', label: 'Status', type: 'select', options: ['Approved', 'Pending', 'Revision', 'Rejected'], required: true }
+        ]
+      },
+      reviewers: {
+        singular: 'Reviewer',
+        prefix: 'REV',
+        fields: [
+          { key: 'name', label: 'Reviewer Name', type: 'text', required: true },
+          { key: 'email', label: 'Email Address', type: 'email', required: true },
+          { key: 'institution', label: 'Institution', type: 'text', required: true },
+          { key: 'expertise', label: 'Expertise Areas', type: 'text', required: true },
+          { key: 'assigned', label: 'Currently Assigned', type: 'number', default: 0 },
+          { key: 'completed', label: 'Reviews Completed', type: 'number', default: 0 },
+          { key: 'avgDays', label: 'Avg Turnaround (Days)', type: 'number', step: '0.1', default: 5.0 },
+          { key: 'status', label: 'Availability', type: 'select', options: ['Active', 'Busy', 'Inactive'], required: true }
+        ]
+      }
+    };
+
+    function openEntityForm(entityKey, recordId = null) {
+      const cfg = ENTITY_CONFIG[entityKey];
+      if (!cfg) return;
+      const existing = recordId ? state[entityKey].find(r => r.id === recordId) : null;
+      const title = existing ? `Edit ${cfg.singular} (${existing.id})` : `Add New ${cfg.singular}`;
+
+      const formFields = cfg.fields.map(f => {
+        const val = existing ? (existing[f.key] ?? '') : (f.default ?? '');
+        const span = f.fullWidth ? 'sm:col-span-2' : '';
+        if (f.type === 'select') {
+          return `
+            <div class="${span}">
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">${escapeHtml(f.label)}</label>
+              <select name="${f.key}" ${f.required ? 'required' : ''} class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                ${f.options.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+              </select>
+            </div>`;
+        }
+        if (f.type === 'range') {
+          return `
+            <div class="${span}">
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">${escapeHtml(f.label)}: <span id="rangeVal_${f.key}" class="text-indigo-600">${escapeHtml(val)}%</span></label>
+              <input name="${f.key}" type="range" min="${f.min || 0}" max="${f.max || 100}" value="${escapeHtml(val)}" oninput="document.getElementById('rangeVal_${f.key}').textContent = this.value + '%'" class="w-full accent-indigo-600 mt-1.5">
+            </div>`;
+        }
+        return `
+          <div class="${span}">
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">${escapeHtml(f.label)}</label>
+            <input name="${f.key}" type="${f.type}" ${f.step ? `step="${f.step}"` : ''} ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" value="${escapeHtml(val)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>`;
+      }).join('');
+
+      openRecordModal(
+        title,
+        `<form id="entityForm" class="grid sm:grid-cols-2 gap-4">${formFields}</form>`,
+        `
+          <button type="button" data-close-modal="recordModal" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="button" id="saveEntityBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white">${existing ? 'Save Changes' : 'Create ' + cfg.singular}</button>
+        `
+      );
+
+      document.getElementById('saveEntityBtn').addEventListener('click', () => {
+        const form = document.getElementById('entityForm');
+        if (!form.reportValidity()) return;
+        const fd = new FormData(form);
+        const data = {};
+        cfg.fields.forEach(f => {
+          let v = fd.get(f.key);
+          if (f.type === 'number' || f.type === 'range') v = Number(v || 0);
+          else v = String(v || '').trim();
+          data[f.key] = v;
+        });
+
+        if (existing) {
+          Object.assign(existing, data);
+          logActivity(`Updated ${cfg.singular} ${existing.id}`);
+          if (entityKey === 'users' && currentUser && currentUser.id === existing.id) {
+            currentUser = existing;
+            syncUserChrome();
+          }
+          showToast(`${cfg.singular} updated successfully.`);
+        } else {
+          const newRec = { id: uid(cfg.prefix), ...data };
+          if (entityKey === 'users') {
+            newRec.createdAt = todayISO();
+            newRec.lastLogin = '—';
+            newRec.avatarColor = ['#4f46e5', '#059669', '#0284c7', '#7c3aed', '#d97706'][Math.floor(Math.random() * 5)];
+          }
+          state[entityKey].unshift(newRec);
+          // Also mirror new Pending papers into submissions queue automatically
+          if (entityKey === 'papers' && newRec.status === 'Pending') {
+            state.submissions.unshift({
+              id: uid('SUB'),
+              recordId: newRec.id,
+              title: newRec.title,
+              type: 'Paper',
+              submitter: newRec.authors.split(',')[0] || 'Author',
+              institution: newRec.institution,
+              submittedAt: todayISO(),
+              reviewer: 'Unassigned',
+              status: 'Pending',
+              notes: 'Added via Research Paper Management.'
+            });
+            pushNotification('New paper awaiting review', `${newRec.title} was added as Pending.`, 'Submissions');
+          }
+          logActivity(`Created ${cfg.singular} ${newRec.id}`);
+          showToast(`${cfg.singular} created (${newRec.id}).`);
+        }
+
+        saveState();
+        closeModal('recordModal');
+        updateBadges();
+        renderCurrentPage();
+      });
+    }
+
+    function openEntityView(entityKey, recordId) {
+      const cfg = ENTITY_CONFIG[entityKey];
+      const record = state[entityKey].find(r => r.id === recordId);
+      if (!cfg || !record) return;
+
+      const rows = [
+        `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Record ID</p><p class="text-sm font-mono font-semibold text-slate-900 mt-0.5">${escapeHtml(record.id)}</p></div>`,
+        ...cfg.fields.filter(f => !f.hideOnView).map(f => {
+          let val = record[f.key] ?? '—';
+          if (f.key === 'status') val = statusBadge(val);
+          else if (f.key === 'budget') val = `<span class="font-semibold">${formatINR(val)}</span>`;
+          else if (f.key === 'progress') val = `<div class="flex items-center gap-2 mt-1"><div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${Number(val)}%"></div></div><span class="text-xs font-bold">${escapeHtml(val)}%</span></div>`;
+          else val = escapeHtml(val);
+          return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 ${f.fullWidth ? 'sm:col-span-2' : ''}"><p class="text-[11px] font-semibold uppercase text-slate-500">${escapeHtml(f.label)}</p><div class="text-sm text-slate-900 mt-0.5 break-words">${val}</div></div>`;
+        })
+      ].join('');
+
+      openRecordModal(
+        `${cfg.singular} Details`,
+        `<div class="grid sm:grid-cols-2 gap-3">${rows}</div>`,
+        `
+          <button type="button" data-close-modal="recordModal" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+          <button type="button" id="editFromViewBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white">Edit Record</button>
+        `
+      );
+      document.getElementById('editFromViewBtn').addEventListener('click', () => openEntityForm(entityKey, recordId));
+    }
+
+    function deleteEntityRecord(entityKey, recordId) {
+      const cfg = ENTITY_CONFIG[entityKey];
+      const record = state[entityKey].find(r => r.id === recordId);
+      if (!cfg || !record) return;
+      if (entityKey === 'users' && currentUser && record.id === currentUser.id) {
+        showToast('You cannot delete your currently signed-in account.', 'error');
+        return;
+      }
+      openConfirm({
+        title: `Delete ${cfg.singular}?`,
+        message: `Remove "${record.name || record.title || record.id}" (${record.id}) permanently from the repository state?`,
+        confirmText: 'Delete Record',
+        tone: 'danger',
+        onConfirm: () => {
+          state[entityKey] = state[entityKey].filter(r => r.id !== recordId);
+          logActivity(`Deleted ${cfg.singular} ${recordId}`);
+          saveState();
+          updateBadges();
+          renderCurrentPage();
+          showToast(`${cfg.singular} ${recordId} deleted.`);
+        }
+      });
+    }
+
+    /* =====================================================================
+       SUBMISSION WORKFLOW MODALS
+       ===================================================================== */
+    function updateSubmissionStatus(subId, newStatus, reviewerName = null, notes = null) {
+      const sub = state.submissions.find(s => s.id === subId);
+      if (!sub) return;
+      sub.status = newStatus;
+      if (reviewerName !== null) sub.reviewer = reviewerName;
+      if (notes !== null) sub.notes = notes;
+
+      // Sync linked paper or project status
+      if (sub.type === 'Paper') {
+        const p = state.papers.find(x => x.id === sub.recordId);
+        if (p) p.status = newStatus;
+      } else if (sub.type === 'Project') {
+        const pr = state.projects.find(x => x.id === sub.recordId);
+        if (pr) {
+          if (newStatus === 'Approved') pr.status = 'Active';
+          else if (newStatus === 'Rejected') pr.status = 'On Hold';
+          else pr.status = 'Under Review';
+        }
+      }
+
+      pushNotification(`Submission ${newStatus}`, `${sub.id} — ${sub.title} marked as ${newStatus}.`, 'Submissions');
+      logActivity(`Marked submission ${sub.id} as ${newStatus}`);
+      saveState();
+      updateBadges();
+      renderCurrentPage();
+      showToast(`Submission ${sub.id} updated to ${newStatus}.`);
+    }
+
+    function openReviewActionModal(subId, actionType) {
+      const sub = state.submissions.find(s => s.id === subId);
+      if (!sub) return;
+
+      if (actionType === 'assign') {
+        const opts = state.reviewers.map(r => `<option value="${escapeHtml(r.name)}" ${sub.reviewer === r.name ? 'selected' : ''}>${escapeHtml(r.name)} (${escapeHtml(r.expertise)})</option>`).join('');
+        openRecordModal(
+          `Assign Reviewer — ${sub.id}`,
+          `
+            <div class="space-y-4">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                <p class="font-semibold text-slate-900">${escapeHtml(sub.title)}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(sub.type)} · Submitted by ${escapeHtml(sub.submitter)}</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Select Peer Reviewer</label>
+                <select id="assignReviewerSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${opts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Assignment Note</label>
+                <textarea id="assignReviewerNote" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Add review deadline or instructions...">${escapeHtml(sub.notes || '')}</textarea>
+              </div>
+            </div>
+          `,
+          `
+            <button type="button" data-close-modal="recordModal" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="button" id="confirmAssignBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white">Assign Reviewer</button>
+          `
+        );
+        document.getElementById('confirmAssignBtn').addEventListener('click', () => {
+          const revName = document.getElementById('assignReviewerSelect').value;
+          const note = document.getElementById('assignReviewerNote').value.trim();
+          const rev = state.reviewers.find(r => r.name === revName);
+          if (rev && sub.reviewer !== revName) rev.assigned = Number(rev.assigned || 0) + 1;
+          updateSubmissionStatus(subId, sub.status, revName, note || sub.notes);
+          closeModal('recordModal');
+        });
+        return;
+      }
+
+      if (actionType === 'view') {
+        openRecordModal(
+          `Submission Dossier — ${sub.id}`,
+          `
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 sm:col-span-2"><p class="text-[11px] font-semibold uppercase text-slate-500">Title</p><p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(sub.title)}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Type / Record ID</p><p class="font-medium text-slate-900 mt-0.5">${escapeHtml(sub.type)} · ${escapeHtml(sub.recordId)}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Status</p><div class="mt-0.5">${statusBadge(sub.status)}</div></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Submitter</p><p class="text-slate-900 mt-0.5">${escapeHtml(sub.submitter)}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Institution</p><p class="text-slate-900 mt-0.5">${escapeHtml(sub.institution)}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Assigned Reviewer</p><p class="text-slate-900 mt-0.5">${escapeHtml(sub.reviewer)}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-semibold uppercase text-slate-500">Submitted Date</p><p class="text-slate-900 mt-0.5">${escapeHtml(sub.submittedAt)}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 sm:col-span-2"><p class="text-[11px] font-semibold uppercase text-slate-500">Editorial Notes</p><p class="text-slate-700 mt-0.5">${escapeHtml(sub.notes || 'No editorial notes yet.')}</p></div>
+            </div>
+          `,
+          `
+            <button type="button" data-close-modal="recordModal" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+            <button type="button" id="modalReviseBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-sm font-semibold text-white">Request Revision</button>
+            <button type="button" id="modalRejectBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white">Reject</button>
+            <button type="button" id="modalApproveBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold text-white">Approve</button>
+          `
+        );
+        document.getElementById('modalApproveBtn').addEventListener('click', () => { updateSubmissionStatus(subId, 'Approved'); closeModal('recordModal'); });
+        document.getElementById('modalRejectBtn').addEventListener('click', () => openReviewActionModal(subId, 'Reject'));
+        document.getElementById('modalReviseBtn').addEventListener('click', () => openReviewActionModal(subId, 'Revision'));
+        return;
+      }
+
+      // Revision or Reject reason modal
+      const label = actionType === 'Reject' ? 'Rejection Reason' : 'Requested Revisions';
+      const btnCls = actionType === 'Reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-amber-500 hover:bg-amber-600';
+      openRecordModal(
+        `${actionType === 'Reject' ? 'Reject Submission' : 'Request Revision'} — ${sub.id}`,
+        `
+          <div class="space-y-3">
+            <p class="text-sm text-slate-600">Provide feedback for <strong>${escapeHtml(sub.submitter)}</strong> regarding <em>${escapeHtml(sub.title)}</em>.</p>
+            <label class="block text-xs font-semibold uppercase text-slate-700">${label}</label>
+            <textarea id="reviewReasonInput" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter clear, actionable feedback...">${escapeHtml(sub.notes || '')}</textarea>
+          </div>
+        `,
+        `
+          <button type="button" data-close-modal="recordModal" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="button" id="confirmDecisionBtn" class="px-5 py-2 rounded-xl ${btnCls} text-sm font-semibold text-white">Confirm ${actionType === 'Reject' ? 'Rejection' : 'Revision Request'}</button>
+        `
+      );
+      document.getElementById('confirmDecisionBtn').addEventListener('click', () => {
+        const note = document.getElementById('reviewReasonInput').value.trim();
+        if (!note) { showToast('Please enter feedback before confirming.', 'warning'); return; }
+        updateSubmissionStatus(subId, actionType === 'Reject' ? 'Rejected' : 'Revision', null, note);
+        closeModal('recordModal');
+      });
+    }
+
+    /* =====================================================================
+       PAGE RENDERERS
+       ===================================================================== */
+    function renderCurrentPage() {
+      const container = document.getElementById('pageContainer');
+      switch (activePage) {
+        case 'overview': renderOverview(container); break;
+        case 'users': renderTableModule(container, 'users'); break;
+        case 'students': renderTableModule(container, 'students'); break;
+        case 'faculty': renderTableModule(container, 'faculty'); break;
+        case 'researchers': renderTableModule(container, 'researchers'); break;
+        case 'institutions': renderInstitutionsPage(container); break;
+        case 'projects': renderTableModule(container, 'projects'); break;
+        case 'papers': renderTableModule(container, 'papers'); break;
+        case 'submissions': renderSubmissionsPage(container); break;
+        case 'reviewers': renderTableModule(container, 'reviewers'); break;
+        case 'reports': renderReportsPage(container); break;
+        case 'notifications': renderNotificationsPage(container); break;
+        case 'settings': renderSettingsPage(container); break;
+        case 'profile': renderProfilePage(container); break;
+        default: renderOverview(container);
+      }
+      refreshIcons();
+    }
+
+    /* --- 1. DASHBOARD OVERVIEW --- */
+    function renderOverview(container) {
+      const totalUsers = state.users.length;
+      const totalStudents = state.students.length;
+      const totalProjects = state.projects.length;
+      const totalPapers = state.papers.length;
+      const pendingSubs = state.submissions.filter(s => s.status === 'Pending').length;
+      const totalDownloads = state.papers.reduce((s, p) => s + Number(p.downloads || 0), 0);
+      const totalBudget = state.projects.reduce((s, p) => s + Number(p.budget || 0), 0);
+
+      const kpis = [
+        { label: 'Total Users', value: totalUsers, meta: `${state.users.filter(u => u.status === 'Active').length} active`, icon: 'users', tone: 'bg-indigo-50 text-indigo-600', nav: 'users' },
+        { label: 'Students & Faculty', value: totalStudents + state.faculty.length, meta: `${totalStudents} students · ${state.faculty.length} faculty`, icon: 'graduation-cap', tone: 'bg-sky-50 text-sky-600', nav: 'students' },
+        { label: 'Research Projects', value: totalProjects, meta: `${formatINR(totalBudget)} funding`, icon: 'folder-kanban', tone: 'bg-violet-50 text-violet-600', nav: 'projects' },
+        { label: 'Research Papers', value: totalPapers, meta: `${totalDownloads.toLocaleString('en-IN')} downloads`, icon: 'file-text', tone: 'bg-emerald-50 text-emerald-600', nav: 'papers' },
+        { label: 'Pending Approvals', value: pendingSubs, meta: `${state.submissions.length} total submissions`, icon: 'clipboard-check', tone: 'bg-amber-50 text-amber-600', nav: 'submissions' },
+        { label: 'Partner Institutions', value: state.institutions.length, meta: `${state.institutions.filter(i => i.status === 'Verified').length} verified`, icon: 'building-2', tone: 'bg-teal-50 text-teal-600', nav: 'institutions' }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${kpis.map(k => `
+              <button type="button" data-nav="${k.nav}" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-md transition group">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(k.label)}</p>
+                    <p class="text-3xl font-bold text-slate-900 mt-2 tracking-tight">${escapeHtml(k.value)}</p>
+                    <p class="text-xs text-slate-500 mt-1">${escapeHtml(k.meta)}</p>
+                  </div>
+                  <div class="w-11 h-11 rounded-2xl ${k.tone} flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                    <i data-lucide="${k.icon}" class="w-5 h-5"></i>
+                  </div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Repository Submissions &amp; Approvals</h2>
+                  <p class="text-xs text-slate-500">Monthly activity across papers and research projects</p>
+                </div>
+                <button type="button" data-nav="reports" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">View full reports &rarr;</button>
+              </div>
+              <div class="relative h-72"><canvas id="overviewTrendChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200">
+              <div class="mb-4">
+                <h2 class="text-base font-bold text-slate-900">Submission Status</h2>
+                <p class="text-xs text-slate-500">Live distribution across review queue</p>
+              </div>
+              <div class="relative h-72"><canvas id="overviewStatusChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Recent Queue + Activity Log -->
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Submission &amp; Approval Queue</h2>
+                  <p class="text-xs text-slate-500">Take action directly on recent submissions</p>
+                </div>
+                <button type="button" data-nav="submissions" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Open Queue</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="px-5 py-3">ID / Title</th>
+                      <th class="px-4 py-3">Type</th>
+                      <th class="px-4 py-3">Status</th>
+                      <th class="px-5 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${state.submissions.slice(0, 5).map(s => `
+                      <tr class="hover:bg-slate-50/70 transition">
+                        <td class="px-5 py-3">
+                          <p class="font-semibold text-slate-900 line-clamp-1">${escapeHtml(s.title)}</p>
+                          <p class="text-xs text-slate-500">${escapeHtml(s.id)} · ${escapeHtml(s.submitter)}</p>
+                        </td>
+                        <td class="px-4 py-3 text-xs font-medium text-slate-600">${escapeHtml(s.type)}</td>
+                        <td class="px-4 py-3">${statusBadge(s.status)}</td>
+                        <td class="px-5 py-3">
+                          <div class="flex items-center justify-end gap-1">
+                            <button type="button" data-sub-action="view" data-sub-id="${s.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="View details"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                            ${s.status !== 'Approved' ? `<button type="button" data-sub-approve="${s.id}" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50" title="Approve"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
+                            ${s.status !== 'Rejected' ? `<button type="button" data-sub-action="Reject" data-sub-id="${s.id}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Reject"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                          </div>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-bold text-slate-900">Recent Admin Activity</h2>
+                <span class="text-xs font-medium text-slate-400">Live log</span>
+              </div>
+              <div class="space-y-3 flex-1">
+                ${state.activityLog.slice(0, 6).map(log => `
+                  <div class="flex items-start gap-3">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-slate-800 leading-snug"><span class="font-bold">${escapeHtml(log.actor)}</span> ${escapeHtml(log.action)}</p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(log.time)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+                <button type="button" data-quick-add="papers" class="flex-1 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">+ Paper</button>
+                <button type="button" data-quick-add="projects" class="flex-1 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">+ Project</button>
+                <button type="button" id="overviewExportBtn" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Export CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('overviewExportBtn').addEventListener('click', () => exportToCSV('scholarvault_submissions.csv', state.submissions));
+
+      // Charts
+      const statusCounts = ['Approved', 'Pending', 'Revision', 'Rejected'].map(st => state.submissions.filter(s => s.status === st).length);
+      const trendCtx = document.getElementById('overviewTrendChart');
+      const statusCtx = document.getElementById('overviewStatusChart');
+
+      if (window.Chart && trendCtx) {
+        activeCharts.push(new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+              { label: 'Submissions', data: [14, 19, 17, 24, 21, state.submissions.length + 18], borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.35, borderWidth: 2.5 },
+              { label: 'Approved', data: [10, 14, 13, 18, 16, state.submissions.filter(s => s.status === 'Approved').length + 14], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)', fill: true, tension: 0.35, borderWidth: 2.5 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+        }));
+      }
+      if (window.Chart && statusCtx) {
+        activeCharts.push(new Chart(statusCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Approved', 'Pending', 'Revision', 'Rejected'],
+            datasets: [{ data: statusCounts, backgroundColor: ['#10b981', '#f59e0b', '#6366f1', '#f43f5e'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom' } } }
+        }));
+      }
+    }
+
+    /* --- 2–5, 7–8, 10: GENERIC RICH CRUD TABLE MODULES --- */
+    function renderTableModule(container, key) {
+      const cfg = ENTITY_CONFIG[key];
+      const f = uiFilters[key] || { q: '', status: 'All' };
+      const allRows = state[key] || [];
+      const q = (f.q || globalSearch || '').toLowerCase();
+
+      const filtered = allRows.filter(row => {
+        const textMatch = !q || JSON.stringify(row).toLowerCase().includes(q);
+        const statusMatch = !f.status || f.status === 'All' || row.status === f.status;
+        const roleMatch = !f.role || f.role === 'All' || row.role === f.role;
+        const progMatch = !f.program || f.program === 'All' || row.program === f.program;
+        const desigMatch = !f.designation || f.designation === 'All' || row.designation === f.designation;
+        const accessMatch = !f.access || f.access === 'All' || row.access === f.access;
+        return textMatch && statusMatch && roleMatch && progMatch && desigMatch && accessMatch;
+      });
+
+      const statusOptions = [...new Set(allRows.map(r => r.status).filter(Boolean))];
+      let extraFilterHtml = '';
+      if (key === 'users') extraFilterHtml = `<select data-filter-key="role" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option value="All">All Roles</option>${['Admin','Faculty','Student','Researcher','Reviewer'].map(o => `<option ${f.role===o?'selected':''}>${o}</option>`).join('')}</select>`;
+      if (key === 'students') extraFilterHtml = `<select data-filter-key="program" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option value="All">All Programs</option>${['PhD','M.Tech','M.Sc','B.S'].map(o => `<option ${f.program===o?'selected':''}>${o}</option>`).join('')}</select>`;
+      if (key === 'faculty') extraFilterHtml = `<select data-filter-key="designation" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option value="All">All Designations</option>${['Assistant Professor','Associate Professor','Professor','Professor & HoD','Senior Professor'].map(o => `<option ${f.designation===o?'selected':''}>${o}</option>`).join('')}</select>`;
+      if (key === 'papers') extraFilterHtml = `<select data-filter-key="access" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option value="All">All Access</option>${['Open','Embargoed','Restricted'].map(o => `<option ${f.access===o?'selected':''}>${o}</option>`).join('')}</select>`;
+
+      // Determine visible columns per module
+      const tableHeaders = {
+        users: ['User', 'Role', 'Institution', 'Last Login', 'Status'],
+        students: ['Student', 'Program', 'Institution', 'Advisor', 'Papers', 'Status'],
+        faculty: ['Faculty', 'Designation', 'Department', 'Projects', 'Publications', 'Status'],
+        researchers: ['Researcher', 'ORCID iD', 'Specialization', 'H-Index', 'Citations', 'Status'],
+        projects: ['Project', 'Lead', 'Domain', 'Budget', 'Progress', 'Status'],
+        papers: ['Paper', 'Journal / DOI', 'Access', 'Downloads', 'Status'],
+        reviewers: ['Reviewer', 'Expertise', 'Assigned', 'Completed', 'Avg Days', 'Status']
+      }[key];
+
+      const rowHtml = filtered.map(r => {
+        let cells = '';
+        if (key === 'users') {
+          cells = `
+            <td class="px-5 py-3.5"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0" style="background:${r.avatarColor||'#4f46e5'}">${getInitials(r.name)}</div><div class="min-w-0"><p class="font-semibold text-slate-900">${escapeHtml(r.name)}</p><p class="text-xs text-slate-500">${escapeHtml(r.email)}</p></div></div></td>
+            <td class="px-4 py-3.5 text-xs font-semibold text-indigo-700">${escapeHtml(r.role)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.institution)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-500 font-mono">${escapeHtml(r.lastLogin || '—')}</td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        } else if (key === 'students') {
+          cells = `
+            <td class="px-5 py-3.5"><p class="font-semibold text-slate-900">${escapeHtml(r.name)}</p><p class="text-xs text-slate-500">${escapeHtml(r.id)} · ${escapeHtml(r.email)}</p></td>
+            <td class="px-4 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(r.program)} <span class="text-slate-400">(${escapeHtml(r.year)})</span></td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.institution)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.advisor)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-slate-800">${escapeHtml(r.papers)}</td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        } else if (key === 'faculty') {
+          cells = `
+            <td class="px-5 py-3.5"><p class="font-semibold text-slate-900">${escapeHtml(r.name)}</p><p class="text-xs text-slate-500">${escapeHtml(r.id)} · ${escapeHtml(r.email)}</p></td>
+            <td class="px-4 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(r.designation)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.department)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-slate-800">${escapeHtml(r.projects)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-slate-800">${escapeHtml(r.publications)}</td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        } else if (key === 'researchers') {
+          cells = `
+            <td class="px-5 py-3.5"><p class="font-semibold text-slate-900">${escapeHtml(r.name)}</p><p class="text-xs text-slate-500">${escapeHtml(r.institution)}</p></td>
+            <td class="px-4 py-3.5 text-xs font-mono text-indigo-700">${escapeHtml(r.orcid)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.specialization)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-slate-800">${escapeHtml(r.hIndex)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-slate-800">${Number(r.citations||0).toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        } else if (key === 'projects') {
+          cells = `
+            <td class="px-5 py-3.5"><p class="font-semibold text-slate-900 line-clamp-1">${escapeHtml(r.title)}</p><p class="text-xs text-slate-500">${escapeHtml(r.id)} · ${escapeHtml(r.institution)}</p></td>
+            <td class="px-4 py-3.5 text-xs text-slate-700">${escapeHtml(r.lead)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.domain)}</td>
+            <td class="px-4 py-3.5 text-xs font-semibold text-slate-800">${formatINR(r.budget)}</td>
+            <td class="px-4 py-3.5 w-36"><div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${Number(r.progress||0)}%"></div></div><span class="text-xs font-bold">${escapeHtml(r.progress)}%</span></div></td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        } else if (key === 'papers') {
+          cells = `
+            <td class="px-5 py-3.5"><p class="font-semibold text-slate-900 line-clamp-1">${escapeHtml(r.title)}</p><p class="text-xs text-slate-500">${escapeHtml(r.id)} · ${escapeHtml(r.authors)}</p></td>
+            <td class="px-4 py-3.5 text-xs text-slate-600"><p class="font-medium text-slate-800">${escapeHtml(r.journal)}</p><p class="font-mono text-[11px] text-indigo-600">${escapeHtml(r.doi)}</p></td>
+            <td class="px-4 py-3.5">${statusBadge(r.access)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-slate-800">${Number(r.downloads||0).toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        } else if (key === 'reviewers') {
+          cells = `
+            <td class="px-5 py-3.5"><p class="font-semibold text-slate-900">${escapeHtml(r.name)}</p><p class="text-xs text-slate-500">${escapeHtml(r.institution)}</p></td>
+            <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(r.expertise)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-amber-700">${escapeHtml(r.assigned)}</td>
+            <td class="px-4 py-3.5 text-xs font-bold text-emerald-700">${escapeHtml(r.completed)}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-700">${escapeHtml(r.avgDays)}d</td>
+            <td class="px-4 py-3.5">${statusBadge(r.status)}</td>`;
+        }
+
+        const extraBtn = key === 'users'
+          ? `<button type="button" data-toggle-user-status="${r.id}" class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50" title="Toggle Active/Suspended"><i data-lucide="power" class="w-4 h-4"></i></button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            ${cells}
+            <td class="px-5 py-3.5">
+              <div class="flex items-center justify-end gap-1">
+                <button type="button" data-entity-view="${key}:${r.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="View"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                <button type="button" data-entity-edit="${key}:${r.id}" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                ${extraBtn}
+                <button type="button" data-entity-del="${key}:${r.id}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-fade-in">
+          <!-- Mini stat strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Total Records</p><p class="text-2xl font-bold text-slate-900 mt-1">${allRows.length}</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Showing Now</p><p class="text-2xl font-bold text-indigo-600 mt-1">${filtered.length}</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Active / Approved</p><p class="text-2xl font-bold text-emerald-600 mt-1">${allRows.filter(r => ['Active','Approved','Verified','Completed'].includes(r.status)).length}</p></div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Pending / Review</p><p class="text-2xl font-bold text-amber-600 mt-1">${allRows.filter(r => ['Pending','Under Review','Revision','On Leave','Busy'].includes(r.status)).length}</p></div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[220px]">
+              <div class="relative flex-1 min-w-[180px] max-w-sm">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="moduleSearchInput" type="search" value="${escapeHtml(f.q || '')}" placeholder="Filter ${escapeHtml(cfg.singular.toLowerCase())} records..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              ${extraFilterHtml}
+              <select data-filter-key="status" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="All">All Statuses</option>
+                ${statusOptions.map(o => `<option value="${escapeHtml(o)}" ${f.status === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="moduleExportBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i><span>Export CSV</span>
+              </button>
+              <button type="button" id="moduleAddBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Add ${escapeHtml(cfg.singular)}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    ${tableHeaders.map(h => `<th class="px-4 py-3 first:px-5 whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
+                    <th class="px-5 py-3 text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rowHtml || `<tr><td colspan="${tableHeaders.length + 1}" class="px-5 py-12 text-center text-slate-500">No matching records found. Try adjusting filters or add a new ${escapeHtml(cfg.singular.toLowerCase())}.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('moduleSearchInput').addEventListener('input', e => {
+        uiFilters[key].q = e.target.value;
+        renderCurrentPage();
+        const inp = document.getElementById('moduleSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+      container.querySelectorAll('[data-filter-key]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          uiFilters[key][e.target.dataset.filterKey] = e.target.value;
+          renderCurrentPage();
+        });
+      });
+      document.getElementById('moduleAddBtn').addEventListener('click', () => openEntityForm(key));
+      document.getElementById('moduleExportBtn').addEventListener('click', () => exportToCSV(`scholarvault_${key}.csv`, filtered));
+    }
+
+    /* --- 6. INSTITUTION MANAGEMENT (CARD GRID) --- */
+    function renderInstitutionsPage(container) {
+      const f = uiFilters.institutions;
+      const q = (f.q || globalSearch || '').toLowerCase();
+      const filtered = state.institutions.filter(ins => {
+        return (!q || JSON.stringify(ins).toLowerCase().includes(q)) &&
+               (f.type === 'All' || ins.type === f.type) &&
+               (f.status === 'All' || ins.status === f.status);
+      });
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-fade-in">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <div class="relative flex-1 min-w-[180px] max-w-sm">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="instSearch" type="search" value="${escapeHtml(f.q)}" placeholder="Search institutions..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <select id="instTypeFilter" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="All">All Types</option>
+                ${['University', 'Research Center', 'Consortium', 'Industry Lab'].map(t => `<option ${f.type===t?'selected':''}>${t}</option>`).join('')}
+              </select>
+              <select id="instStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="All">All Statuses</option>
+                ${['Verified', 'Pending', 'Suspended'].map(s => `<option ${f.status===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="instExportBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 inline-flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>CSV</button>
+              <button type="button" id="instAddBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold inline-flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>Add Institution</button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${filtered.map(ins => {
+              const pct = ins.quotaGB > 0 ? Math.min(100, Math.round((ins.usedGB / ins.quotaGB) * 100)) : 0;
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-indigo-300 hover:shadow-md transition">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-5 h-5"></i></div>
+                      ${statusBadge(ins.status)}
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 mt-3">${escapeHtml(ins.name)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(ins.code)} · ${escapeHtml(ins.type)} · ${escapeHtml(ins.location)}</p>
+                    <div class="grid grid-cols-2 gap-2.5 mt-4 text-xs">
+                      <div class="p-2.5 rounded-xl bg-slate-50"><p class="text-slate-500">Users</p><p class="text-base font-bold text-slate-900">${escapeHtml(ins.users)}</p></div>
+                      <div class="p-2.5 rounded-xl bg-slate-50"><p class="text-slate-500">Projects</p><p class="text-base font-bold text-slate-900">${escapeHtml(ins.projects)}</p></div>
+                    </div>
+                    <div class="mt-4">
+                      <div class="flex justify-between text-xs mb-1"><span class="text-slate-500 font-medium">Storage Usage</span><span class="font-bold text-slate-700">${ins.usedGB} / ${ins.quotaGB} GB (${pct}%)</span></div>
+                      <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'} rounded-full" style="width:${pct}%"></div></div>
+                    </div>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-1.5">
+                    <button type="button" data-entity-view="institutions:${ins.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">View</button>
+                    <button type="button" data-entity-edit="institutions:${ins.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50">Edit</button>
+                    <button type="button" data-entity-del="institutions:${ins.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('') || `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">No institutions match your filter.</div>`}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('instSearch').addEventListener('input', e => {
+        uiFilters.institutions.q = e.target.value;
+        renderCurrentPage();
+        const inp = document.getElementById('instSearch');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+      document.getElementById('instTypeFilter').addEventListener('change', e => { uiFilters.institutions.type = e.target.value; renderCurrentPage(); });
+      document.getElementById('instStatusFilter').addEventListener('change', e => { uiFilters.institutions.status = e.target.value; renderCurrentPage(); });
+      document.getElementById('instAddBtn').addEventListener('click', () => openEntityForm('institutions'));
+      document.getElementById('instExportBtn').addEventListener('click', () => exportToCSV('scholarvault_institutions.csv', filtered));
+    }
+
+    /* --- 9. SUBMISSION & APPROVAL MANAGEMENT --- */
+    function renderSubmissionsPage(container) {
+      const f = uiFilters.submissions;
+      const tabs = ['All', 'Pending', 'Revision', 'Approved', 'Rejected'];
+      const q = (f.q || globalSearch || '').toLowerCase();
+      const filtered = state.submissions.filter(s => {
+        return (f.tab === 'All' || s.status === f.tab) && (!q || JSON.stringify(s).toLowerCase().includes(q));
+      });
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-fade-in">
+          <!-- Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5 p-1 bg-white border border-slate-200 rounded-2xl">
+              ${tabs.map(t => {
+                const cnt = t === 'All' ? state.submissions.length : state.submissions.filter(s => s.status === t).length;
+                const active = f.tab === t;
+                return `<button type="button" data-sub-tab="${t}" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">${t} <span class="ml-1 opacity-75">(${cnt})</span></button>`;
+              }).join('')}
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="subSearch" type="search" value="${escapeHtml(f.q)}" placeholder="Search submissions..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <button type="button" id="subExportBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 inline-flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>CSV</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-5 py-3">Submission</th>
+                    <th class="px-4 py-3">Submitter</th>
+                    <th class="px-4 py-3">Assigned Reviewer</th>
+                    <th class="px-4 py-3">Submitted</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-5 py-3 text-right">Workflow Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(s => `
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="px-5 py-3.5">
+                        <p class="font-semibold text-slate-900 line-clamp-1">${escapeHtml(s.title)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(s.id)} · ${escapeHtml(s.type)} (${escapeHtml(s.recordId)})</p>
+                      </td>
+                      <td class="px-4 py-3.5 text-xs"><p class="font-medium text-slate-800">${escapeHtml(s.submitter)}</p><p class="text-slate-500">${escapeHtml(s.institution)}</p></td>
+                      <td class="px-4 py-3.5 text-xs font-medium ${s.reviewer === 'Unassigned' ? 'text-amber-600' : 'text-slate-700'}">${escapeHtml(s.reviewer)}</td>
+                      <td class="px-4 py-3.5 text-xs font-mono text-slate-500">${escapeHtml(s.submittedAt)}</td>
+                      <td class="px-4 py-3.5">${statusBadge(s.status)}</td>
+                      <td class="px-5 py-3.5">
+                        <div class="flex items-center justify-end gap-1 flex-wrap">
+                          <button type="button" data-sub-action="view" data-sub-id="${s.id}" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="View Dossier"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                          <button type="button" data-sub-action="assign" data-sub-id="${s.id}" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50" title="Assign Reviewer"><i data-lucide="user-plus" class="w-4 h-4"></i></button>
+                          <button type="button" data-sub-action="Revision" data-sub-id="${s.id}" class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50" title="Request Revision"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+                          <button type="button" data-sub-approve="${s.id}" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50" title="Approve"><i data-lucide="check-circle" class="w-4 h-4"></i></button>
+                          <button type="button" data-sub-action="Reject" data-sub-id="${s.id}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Reject"><i data-lucide="x-circle" class="w-4 h-4"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('') || `<tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">No submissions found in this tab.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-sub-tab]').forEach(btn => {
+        btn.addEventListener('click', () => { uiFilters.submissions.tab = btn.dataset.subTab; renderCurrentPage(); });
+      });
+      document.getElementById('subSearch').addEventListener('input', e => {
+        uiFilters.submissions.q = e.target.value;
+        renderCurrentPage();
+        const inp = document.getElementById('subSearch');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+      document.getElementById('subExportBtn').addEventListener('click', () => exportToCSV('scholarvault_submissions.csv', filtered));
+    }
+
+    /* --- 11. REPORTS & ANALYTICS --- */
+    function renderReportsPage(container) {
+      const f = uiFilters.reports;
+      const instFilter = f.institution;
+      const papers = state.papers.filter(p => instFilter === 'All' || p.institution === instFilter);
+      const projects = state.projects.filter(p => instFilter === 'All' || p.institution === instFilter);
+      const totalDownloads = papers.reduce((s, p) => s + Number(p.downloads || 0), 0);
+      const totalCitations = papers.reduce((s, p) => s + Number(p.citations || 0), 0);
+      const totalFunding = projects.reduce((s, p) => s + Number(p.budget || 0), 0);
+      const approvalRate = state.submissions.length
+        ? Math.round((state.submissions.filter(s => s.status === 'Approved').length / state.submissions.length) * 100)
+        : 0;
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="repPeriod" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="30d" ${f.period==='30d'?'selected':''}>Last 30 Days</option>
+                <option value="6m" ${f.period==='6m'?'selected':''}>Last 6 Months</option>
+                <option value="1y" ${f.period==='1y'?'selected':''}>Past 12 Months</option>
+              </select>
+              <select id="repInstitution" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="All">All Institutions</option>
+                ${state.institutions.map(i => `<option value="${escapeHtml(i.name)}" ${instFilter===i.name?'selected':''}>${escapeHtml(i.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="repExportCsvBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 inline-flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>Export CSV</button>
+              <button type="button" id="repExportJsonBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 inline-flex items-center gap-2"><i data-lucide="braces" class="w-4 h-4"></i>Backup JSON</button>
+              <button type="button" id="repPrintBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold inline-flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i>Print Report</button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Paper Downloads</p><p class="text-2xl font-bold text-slate-900 mt-1">${totalDownloads.toLocaleString('en-IN')}</p></div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Total Citations</p><p class="text-2xl font-bold text-indigo-600 mt-1">${totalCitations.toLocaleString('en-IN')}</p></div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Active Funding</p><p class="text-2xl font-bold text-emerald-600 mt-1">${formatINR(totalFunding)}</p></div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200"><p class="text-xs font-semibold uppercase text-slate-500">Approval Rate</p><p class="text-2xl font-bold text-amber-600 mt-1">${approvalRate}%</p></div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <h3 class="text-base font-bold text-slate-900 mb-3">Records by Institution</h3>
+              <div class="relative h-72"><canvas id="repInstChart"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <h3 class="text-base font-bold text-slate-900 mb-3">Users by Role</h3>
+              <div class="relative h-72"><canvas id="repRolesChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-3">Citation &amp; Download Performance (${escapeHtml(f.period)})</h3>
+            <div class="relative h-72"><canvas id="repTrendChart"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('repPeriod').addEventListener('change', e => { uiFilters.reports.period = e.target.value; renderCurrentPage(); });
+      document.getElementById('repInstitution').addEventListener('change', e => { uiFilters.reports.institution = e.target.value; renderCurrentPage(); });
+      document.getElementById('repExportCsvBtn').addEventListener('click', () => exportToCSV('scholarvault_analytics_papers.csv', papers));
+      document.getElementById('repExportJsonBtn').addEventListener('click', downloadJsonBackup);
+      document.getElementById('repPrintBtn').addEventListener('click', () => window.print());
+
+      if (window.Chart) {
+        activeCharts.push(new Chart(document.getElementById('repInstChart'), {
+          type: 'bar',
+          data: {
+            labels: state.institutions.map(i => i.code),
+            datasets: [
+              { label: 'Users', data: state.institutions.map(i => i.users), backgroundColor: '#4f46e5', borderRadius: 6 },
+              { label: 'Projects', data: state.institutions.map(i => i.projects), backgroundColor: '#10b981', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        }));
+
+        const roles = ['Admin', 'Faculty', 'Student', 'Researcher', 'Reviewer'];
+        activeCharts.push(new Chart(document.getElementById('repRolesChart'), {
+          type: 'polarArea',
+          data: {
+            labels: roles,
+            datasets: [{ data: roles.map(r => state.users.filter(u => u.role === r).length), backgroundColor: ['#4f46e5', '#0284c7', '#7c3aed', '#10b981', '#f59e0b'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        }));
+
+        const labels = f.period === '30d' ? ['W1', 'W2', 'W3', 'W4'] : f.period === '6m' ? ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Q1', 'Q2', 'Q3', 'Q4'];
+        const mult = f.period === '30d' ? 0.25 : f.period === '6m' ? 0.7 : 1.1;
+        activeCharts.push(new Chart(document.getElementById('repTrendChart'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Downloads', data: labels.map((_, idx) => Math.round((totalDownloads * mult) * (0.45 + idx * 0.14))), borderColor: '#4f46e5', tension: 0.35, borderWidth: 2.5 },
+              { label: 'Citations', data: labels.map((_, idx) => Math.round((totalCitations * mult) * (4 + idx * 2))), borderColor: '#f59e0b', tension: 0.35, borderWidth: 2.5 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        }));
+      }
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scholarvault_backup_${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Full JSON backup downloaded.');
+    }
+
+    /* --- 12. NOTIFICATIONS --- */
+    function renderNotificationsPage(container) {
+      const f = uiFilters.notifications;
+      const tabs = ['All', 'Unread', 'Submissions', 'Users', 'System'];
+      const filtered = state.notifications.filter(n => {
+        if (f.tab === 'All') return true;
+        if (f.tab === 'Unread') return !n.read;
+        return n.category === f.tab;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5 p-1 bg-white border border-slate-200 rounded-2xl">
+              ${tabs.map(t => `<button type="button" data-ntf-tab="${t}" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${f.tab===t?'bg-indigo-600 text-white':'text-slate-600 hover:bg-slate-100'}">${t}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="markAllReadBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Mark All Read</button>
+              <button type="button" id="clearReadBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-rose-600">Clear Read</button>
+              <button type="button" id="sendBroadcastBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="send" class="w-3.5 h-3.5"></i>Send Broadcast</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+            ${filtered.map(n => `
+              <div class="p-4 sm:p-5 flex items-start justify-between gap-4 ${n.read ? 'bg-white' : 'bg-indigo-50/40'}">
+                <div class="flex items-start gap-3 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : 'bg-indigo-600'}"></span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <p class="text-sm font-bold text-slate-900">${escapeHtml(n.title)}</p>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(n.category)}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mt-0.5">${escapeHtml(n.message)}</p>
+                    <p class="text-xs text-slate-400 mt-1">${escapeHtml(n.time)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-ntf-toggle="${n.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50">${n.read ? 'Unread' : 'Read'}</button>
+                  <button type="button" data-ntf-del="${n.id}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            `).join('') || `<div class="p-12 text-center text-slate-500">No notifications in this view.</div>`}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-ntf-tab]').forEach(b => b.addEventListener('click', () => { uiFilters.notifications.tab = b.dataset.ntfTab; renderCurrentPage(); }));
+      document.getElementById('markAllReadBtn').addEventListener('click', () => {
+        state.notifications.forEach(n => n.read = true);
+        saveState(); updateBadges(); renderCurrentPage(); showToast('All notifications marked read.');
+      });
+      document.getElementById('clearReadBtn').addEventListener('click', () => {
+        state.notifications = state.notifications.filter(n => !n.read);
+        saveState(); updateBadges(); renderCurrentPage(); showToast('Cleared read notifications.');
+      });
+      document.getElementById('sendBroadcastBtn').addEventListener('click', () => {
+        openRecordModal(
+          'Send Broadcast Notification',
+          `<form id="broadcastForm" class="space-y-3">
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Subject</label><input name="title" required placeholder="Scheduled Repository Maintenance" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Category</label><select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option>System</option><option>Submissions</option><option>Users</option></select></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Message</label><textarea name="message" rows="3" required placeholder="Write broadcast announcement..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea></div>
+          </form>`,
+          `<button type="button" data-close-modal="recordModal" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700">Cancel</button>
+           <button type="button" id="confirmBroadcastBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Send Now</button>`
+        );
+        document.getElementById('confirmBroadcastBtn').addEventListener('click', () => {
+          const form = document.getElementById('broadcastForm');
+          if (!form.reportValidity()) return;
+          const fd = new FormData(form);
+          pushNotification(fd.get('title'), fd.get('message'), fd.get('category'));
+          logActivity(`Sent broadcast notification: ${fd.get('title')}`);
+          saveState(); closeModal('recordModal'); updateBadges(); renderCurrentPage();
+          showToast('Broadcast notification sent.');
+        });
+      });
+    }
+
+    /* --- 13. SYSTEM SETTINGS --- */
+    function renderSettingsPage(container) {
+      const s = state.settings;
+      const tab = uiFilters.settings.tab;
+      const tabs = [
+        { id: 'general', label: 'General', icon: 'sliders' },
+        { id: 'repository', label: 'Repository & Policy', icon: 'database' },
+        { id: 'security', label: 'Security & Auth', icon: 'shield-check' },
+        { id: 'backup', label: 'Backup & Data', icon: 'hard-drive' }
+      ];
+
+      let body = '';
+      if (tab === 'general') {
+        body = `
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Repository Name</label><input name="siteName" value="${escapeHtml(s.siteName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Admin Contact Email</label><input name="contactEmail" type="email" value="${escapeHtml(s.contactEmail)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Default License</label><select name="defaultLicense" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">${['CC-BY 4.0','CC0 Public Domain','MIT','Restricted'].map(l => `<option ${s.defaultLicense===l?'selected':''}>${l}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Max Upload Size (MB)</label><input name="maxUploadMB" type="number" value="${escapeHtml(s.maxUploadMB)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+            ${toggleRow('emailAlerts', 'Enable Email Notifications', 'Send real-time alerts for new submissions and approvals.', s.emailAlerts)}
+            ${toggleRow('maintenanceMode', 'Maintenance Mode', 'Temporarily pause public deposit uploads during indexing.', s.maintenanceMode)}
+          </div>`;
+      } else if (tab === 'repository') {
+        body = `
+          <div class="space-y-4">
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Metadata Schema</label><select name="metadataSchema" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">${['Dublin Core + DataCite 4.5','DataCite 4.5','OpenAIRE Guidelines v4','MODS 3.8'].map(l => `<option ${s.metadataSchema===l?'selected':''}>${l}</option>`).join('')}</select></div>
+            ${toggleRow('requireOrcid', 'Require ORCID iD for Researchers', 'Mandate a valid ORCID identifier before paper submission.', s.requireOrcid)}
+            ${toggleRow('autoAssignReviewers', 'Auto-Assign Peer Reviewers', 'Match new submissions to reviewers by domain expertise.', s.autoAssignReviewers)}
+          </div>`;
+      } else if (tab === 'security') {
+        body = `
+          <div class="space-y-4">
+            <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Session Timeout (Minutes)</label><input name="sessionTimeoutMins" type="number" value="${escapeHtml(s.sessionTimeoutMins)}" class="w-full max-w-xs px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+            ${toggleRow('allowSelfRegistration', 'Allow Self-Registration', 'Users can create accounts from the sign-in screen.', s.allowSelfRegistration)}
+            ${toggleRow('twoFactorRequired', 'Enforce 2FA for Admins', 'Require two-factor verification for privileged roles.', s.twoFactorRequired)}
+          </div>`;
+      } else {
+        body = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div><p class="font-semibold text-slate-900">Export Full JSON Snapshot</p><p class="text-xs text-slate-500">Download all users, papers, projects, submissions, and settings.</p></div>
+              <button type="button" id="settingsBackupBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Download JSON</button>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div><p class="font-semibold text-slate-900">Restore from JSON Backup</p><p class="text-xs text-slate-500">Upload a previously exported ScholarVault backup file.</p></div>
+              <label class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                Choose File<input id="settingsImportInput" type="file" accept=".json" class="hidden">
+              </label>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+              <div><p class="font-semibold text-rose-900">Reset All Demo Data</p><p class="text-xs text-rose-700">Restores default seed records across all 14 modules.</p></div>
+              <button type="button" id="resetDemoBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Reset Data</button>
+            </div>
+          </div>`;
+      }
+
+      container.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-6 animate-fade-in">
+          <div class="lg:col-span-3 space-y-1">
+            ${tabs.map(t => `
+              <button type="button" data-set-tab="${t.id}" class="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${tab===t.id?'bg-indigo-600 text-white shadow-sm':'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">
+                <i data-lucide="${t.icon}" class="w-4 h-4"></i><span>${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="lg:col-span-9 bg-white p-6 rounded-2xl border border-slate-200">
+            <form id="settingsForm">
+              <h2 class="text-lg font-bold text-slate-900 mb-4">${tabs.find(t=>t.id===tab).label}</h2>
+              ${body}
+              ${tab !== 'backup' ? `<div class="mt-6 pt-4 border-t border-slate-100 flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save Settings</button></div>` : ''}
+            </form>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-set-tab]').forEach(b => b.addEventListener('click', () => { uiFilters.settings.tab = b.dataset.setTab; renderCurrentPage(); }));
+
+      if (tab !== 'backup') {
+        document.getElementById('settingsForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const form = e.target;
+          form.querySelectorAll('input, select').forEach(el => {
+            if (!el.name) return;
+            if (el.type === 'checkbox') state.settings[el.name] = el.checked;
+            else if (el.type === 'number') state.settings[el.name] = Number(el.value || 0);
+            else state.settings[el.name] = el.value.trim();
+          });
+          logActivity(`Updated system settings (${tab})`);
+          saveState();
+          showToast('System settings saved.');
+        });
+      } else {
+        document.getElementById('settingsBackupBtn').addEventListener('click', downloadJsonBackup);
+        document.getElementById('settingsImportInput').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!Array.isArray(parsed.users)) throw new Error('Invalid format');
+              state = parsed;
+              saveState();
+              updateBadges();
+              showToast('Backup restored successfully!');
+              renderCurrentPage();
+            } catch (err) {
+              showToast('Invalid JSON backup file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+        document.getElementById('resetDemoBtn').addEventListener('click', () => {
+          openConfirm({
+            title: 'Reset all demo data?',
+            message: 'Every edit and added record will revert to the original ScholarVault seed dataset.',
+            confirmText: 'Reset Now',
+            tone: 'danger',
+            onConfirm: () => {
+              state = createSeedState();
+              currentUser = state.users[0];
+              saveState();
+              syncUserChrome();
+              updateBadges();
+              renderCurrentPage();
+              showToast('Demo data restored to defaults.');
+            }
+          });
+        });
+      }
+    }
+
+    function toggleRow(name, title, desc, checked) {
+      return `
+        <label class="flex items-center justify-between gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <div><p class="text-sm font-semibold text-slate-900">${escapeHtml(title)}</p><p class="text-xs text-slate-500">${escapeHtml(desc)}</p></div>
+          <input name="${name}" type="checkbox" ${checked ? 'checked' : ''} class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500">
+        </label>`;
+    }
+
+    /* --- 14. ADMIN PROFILE --- */
+    function renderProfilePage(container) {
+      if (!currentUser) return;
+      const colors = ['#4f46e5', '#059669', '#0284c7', '#7c3aed', '#d97706', '#e11d48'];
+      container.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-6 animate-fade-in">
+          <!-- Profile Summary Card -->
+          <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center">
+              <div id="profileBigAvatar" class="w-20 h-20 rounded-full text-white text-2xl font-bold flex items-center justify-center mx-auto shadow-md" style="background:${currentUser.avatarColor || '#4f46e5'}">${getInitials(currentUser.name)}</div>
+              <h2 class="text-lg font-bold text-slate-900 mt-4">${escapeHtml(currentUser.name)}</h2>
+              <p class="text-xs font-semibold text-indigo-600">${escapeHtml(currentUser.title || currentUser.role)}</p>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(currentUser.email)}</p>
+              <div class="flex items-center justify-center gap-2 mt-4">
+                ${colors.map(c => `<button type="button" data-avatar-color="${c}" class="w-6 h-6 rounded-full border-2 ${currentUser.avatarColor===c?'border-slate-900 scale-110':'border-white'} shadow-sm transition" style="background:${c}" title="Pick avatar color"></button>`).join('')}
+              </div>
+              <div class="mt-5 pt-4 border-t border-slate-100 text-left text-xs space-y-2">
+                <div class="flex justify-between"><span class="text-slate-500">ORCID iD</span><span class="font-mono font-semibold text-slate-800">${escapeHtml(currentUser.orcid || '—')}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Institution</span><span class="font-medium text-slate-800 text-right">${escapeHtml(currentUser.institution)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Last Login</span><span class="font-mono text-slate-800">${escapeHtml(currentUser.lastLogin || todayISO())}</span></div>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Active Sessions</h3>
+              <div class="space-y-2.5">
+                ${state.sessions.map(se => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-semibold text-slate-900">${escapeHtml(se.device)} ${se.current ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Current</span>' : ''}</p>
+                      <p class="text-[11px] text-slate-500">${escapeHtml(se.location)} · ${escapeHtml(se.lastActive)}</p>
+                    </div>
+                    ${!se.current ? `<button type="button" data-revoke-session="${se.id}" class="text-xs font-semibold text-rose-600 hover:underline">Revoke</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Profile & Change Password -->
+          <div class="lg:col-span-8 space-y-6">
+            <form id="profileForm" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+              <h3 class="text-base font-bold text-slate-900">Personal Details</h3>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Full Name</label><input name="name" required value="${escapeHtml(currentUser.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Job Title</label><input name="title" value="${escapeHtml(currentUser.title || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Email</label><input name="email" type="email" required value="${escapeHtml(currentUser.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">ORCID iD</label><input name="orcid" value="${escapeHtml(currentUser.orcid || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"></div>
+                <div class="sm:col-span-2"><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Department</label><input name="department" value="${escapeHtml(currentUser.department || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div class="sm:col-span-2"><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Bio</label><textarea name="bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(currentUser.bio || '')}</textarea></div>
+              </div>
+              <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Update Profile</button></div>
+            </form>
+
+            <form id="passwordForm" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+              <h3 class="text-base font-bold text-slate-900">Change Password</h3>
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Current Password</label><input name="currentPw" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">New Password</label><input name="newPw" type="password" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold uppercase text-slate-700 mb-1">Confirm New</label><input name="confirmPw" type="password" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+              </div>
+              <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Save New Password</button></div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-avatar-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentUser.avatarColor = btn.dataset.avatarColor;
+          saveState(); syncUserChrome(); renderCurrentPage();
+          showToast('Avatar color updated.');
+        });
+      });
+
+      container.querySelectorAll('[data-revoke-session]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sessions = state.sessions.filter(se => se.id !== btn.dataset.revokeSession);
+          saveState(); renderCurrentPage();
+          showToast('Session revoked.');
+        });
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        ['name', 'title', 'email', 'orcid', 'department', 'bio'].forEach(k => currentUser[k] = String(fd.get(k) || '').trim());
+        logActivity('Updated personal profile details');
+        saveState(); syncUserChrome(); renderCurrentPage();
+        showToast('Profile updated successfully.');
+      });
+
+      document.getElementById('passwordForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        if (fd.get('currentPw') !== currentUser.password) { showToast('Current password is incorrect.', 'error'); return; }
+        if (fd.get('newPw') !== fd.get('confirmPw')) { showToast('New passwords do not match.', 'error'); return; }
+        currentUser.password = String(fd.get('newPw'));
+        logActivity('Changed account password');
+        saveState(); e.target.reset();
+        showToast('Password updated! Use your new password next sign-in.');
+      });
+    }
+
+    /* =====================================================================
+       EVENT BINDINGS & DELEGATION
+       ===================================================================== */
+    function initEvents() {
+      // Auth tabs
+      document.querySelectorAll('.auth-tab-btn, [data-switch-auth]').forEach(btn => {
+        btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab || btn.dataset.switchAuth));
+      });
+
+      // Toggle password visibility
+      document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById(btn.dataset.togglePw);
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+      });
+
+      // Demo quick fills
+      document.getElementById('fillAdminBtn').addEventListener('click', () => {
+        document.getElementById('loginEmail').value = 'admin@scholarvault.org';
+        document.getElementById('loginPassword').value = 'Admin@2026';
+        showAuthAlert('Super Admin credentials filled. Click Sign In!', 'success');
+      });
+      document.getElementById('fillManagerBtn').addEventListener('click', () => {
+        document.getElementById('loginEmail').value = 'manager@scholarvault.org';
+        document.getElementById('loginPassword').value = 'Manager@2026';
+        showAuthAlert('Repository Manager credentials filled. Click Sign In!', 'success');
+      });
+
+      // Login submit
+      document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const pw = document.getElementById('loginPassword').value;
+        const user = state.users.find(u => u.email.toLowerCase() === email && u.password === pw);
+        if (!user) {
+          showAuthAlert('Invalid email or password. Try one of the demo accounts below.');
+          return;
+        }
+        if (user.status === 'Suspended') {
+          showAuthAlert('This account is suspended. Contact a Super Admin.');
+          return;
+        }
+        enterApp(user, document.getElementById('rememberMe').checked);
+      });
+
+      // Register submit
+      document.getElementById('registerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!state.settings.allowSelfRegistration) {
+          showAuthAlert('Self-registration is currently disabled by system settings.');
+          return;
+        }
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const role = document.getElementById('regRole').value;
+        const pw = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirm').value;
+        if (pw !== confirm) { showAuthAlert('Passwords do not match.'); return; }
+        if (state.users.some(u => u.email.toLowerCase() === email)) { showAuthAlert('An account with this email already exists.'); return; }
+        const newUser = {
+          id: uid('USR'), name, email, password: pw, role,
+          institution: 'ScholarVault Member Institution',
+          department: 'General Research',
+          status: 'Active',
+          title: role,
+          createdAt: todayISO(),
+          lastLogin: todayISO(),
+          avatarColor: '#4f46e5',
+          bio: ''
+        };
+        state.users.unshift(newUser);
+        pushNotification('New user registered', `${name} (${role}) joined the platform.`, 'Users');
+        enterApp(newUser, true);
+      });
+
+      // Forgot password submit
+      document.getElementById('forgotForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+        const newPw = document.getElementById('forgotNewPw').value;
+        const user = state.users.find(u => u.email.toLowerCase() === email);
+        if (!user) { showAuthAlert('No account found with that email address.'); return; }
+        user.password = newPw;
+        saveState();
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = user.email;
+        showAuthAlert('Password reset successfully. You can now sign in with your new password.', 'success');
+      });
+
+      // Sidebar mobile toggle
+      document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // Logout buttons
+      document.getElementById('sidebarLogoutBtn').addEventListener('click', logoutUser);
+      document.getElementById('topbarLogoutBtn').addEventListener('click', logoutUser);
+
+      // Global search
+      document.getElementById('globalSearchInput').addEventListener('input', e => {
+        globalSearch = e.target.value.trim();
+        if (['overview', 'reports', 'settings', 'profile', 'notifications'].includes(activePage)) return;
+        renderCurrentPage();
+      });
+
+      // Dropdowns
+      document.getElementById('quickAddBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('quickAddMenu').classList.toggle('hidden');
+        document.getElementById('userMenuDropdown').classList.add('hidden');
+      });
+      document.getElementById('userMenuBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('userMenuDropdown').classList.toggle('hidden');
+        document.getElementById('quickAddMenu').classList.add('hidden');
+      });
+      document.addEventListener('click', () => {
+        document.getElementById('quickAddMenu').classList.add('hidden');
+        document.getElementById('userMenuDropdown').classList.add('hidden');
+      });
+
+      // Confirm modal buttons
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => closeModal('confirmModal'));
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        closeModal('confirmModal');
+        if (typeof confirmCallback === 'function') {
+          const fn = confirmCallback;
+          confirmCallback = null;
+          fn();
+        }
+      });
+
+      // Delegated clicks across the entire app
+      document.body.addEventListener('click', e => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) { navigateTo(navBtn.dataset.nav); return; }
+
+        const closeBtn = e.target.closest('[data-close-modal]');
+        if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+
+        const quickAddBtn = e.target.closest('[data-quick-add]');
+        if (quickAddBtn) {
+          document.getElementById('quickAddMenu').classList.add('hidden');
+          openEntityForm(quickAddBtn.dataset.quickAdd);
+          return;
+        }
+
+        const viewBtn = e.target.closest('[data-entity-view]');
+        if (viewBtn) {
+          const [k, id] = viewBtn.dataset.entityView.split(':');
+          openEntityView(k, id);
+          return;
+        }
+        const editBtn = e.target.closest('[data-entity-edit]');
+        if (editBtn) {
+          const [k, id] = editBtn.dataset.entityEdit.split(':');
+          openEntityForm(k, id);
+          return;
+        }
+        const delBtn = e.target.closest('[data-entity-del]');
+        if (delBtn) {
+          const [k, id] = delBtn.dataset.entityDel.split(':');
+          deleteEntityRecord(k, id);
+          return;
+        }
+        const toggleUserBtn = e.target.closest('[data-toggle-user-status]');
+        if (toggleUserBtn) {
+          const u = state.users.find(x => x.id === toggleUserBtn.dataset.toggleUserStatus);
+          if (u) {
+            if (currentUser && u.id === currentUser.id) { showToast('Cannot suspend active admin.', 'warning'); return; }
+            u.status = u.status === 'Suspended' ? 'Active' : 'Suspended';
+            logActivity(`Changed ${u.id} status to ${u.status}`);
+            saveState(); renderCurrentPage();
+            showToast(`${u.name} is now ${u.status}.`);
+          }
+          return;
+        }
+
+        const approveSubBtn = e.target.closest('[data-sub-approve]');
+        if (approveSubBtn) { updateSubmissionStatus(approveSubBtn.dataset.subApprove, 'Approved'); return; }
+
+        const subActionBtn = e.target.closest('[data-sub-action]');
+        if (subActionBtn) { openReviewActionModal(subActionBtn.dataset.subId, subActionBtn.dataset.subAction); return; }
+
+        const ntfToggleBtn = e.target.closest('[data-ntf-toggle]');
+        if (ntfToggleBtn) {
+          const n = state.notifications.find(x => x.id === ntfToggleBtn.dataset.ntfToggle);
+          if (n) { n.read = !n.read; saveState(); updateBadges(); renderCurrentPage(); }
+          return;
+        }
+        const ntfDelBtn = e.target.closest('[data-ntf-del]');
+        if (ntfDelBtn) {
+          state.notifications = state.notifications.filter(x => x.id !== ntfDelBtn.dataset.ntfDel);
+          saveState(); updateBadges(); renderCurrentPage();
+          showToast('Notification deleted.');
+          return;
+        }
+      });
+
+      // Close modals on Escape key
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeModal('recordModal');
+          closeModal('confirmModal');
+        }
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      refreshIcons();
+
+      // Restore session if remembered
+      const sessRaw = safeGet(SESSION_KEY);
+      if (sessRaw) {
+        try {
+          const sess = JSON.parse(sessRaw);
+          const user = state.users.find(u => u.id === sess.userId);
+          if (user && user.status !== 'Suspended') {
+            currentUser = user;
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            syncUserChrome();
+            updateBadges();
+            navigateTo('overview');
+          }
+        } catch (e) { /* stay on login */ }
+      }
+    });
+  </script>
+</body>
+</html>
